@@ -1935,7 +1935,7 @@ class MainWindow(QMainWindow):
 
     def _open_docs(self):
         local = os.path.join(app_dir(), "docs", "index.html")
-        url = QUrl.fromLocalFile(local) if os.path.exists(local) else QUrl("https://github.com/")
+        url = QUrl.fromLocalFile(local) if os.path.exists(local) else QUrl("https://github.com/BrazilianFood/ReproDoctor")
         QDesktopServices.openUrl(url)
 
     # ═════════════════════════════════════════════════════════════════

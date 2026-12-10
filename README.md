@@ -6,7 +6,7 @@
 
 *Poder total a quem usa · o máximo de recursos · tudo é um comando*
 
-[Página interativa](docs/index.html) · [Manual](docs/MANUAL.md) · [Comandos](docs/COMANDOS.md) ·
+[Página interativa](https://brazilianfood.github.io/ReproDoctor/) · [Manual](docs/MANUAL.md) · [Comandos](docs/COMANDOS.md) ·
 [Personalização](docs/PERSONALIZACAO.md) · [Arquitetura](docs/ARQUITETURA.md) · [Briefing](docs/PROMPT.md)
 
 </div>

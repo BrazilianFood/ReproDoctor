@@ -2,6 +2,7 @@
 
 Este é o espaço comum de identificação dos agentes e pessoas que passarem por este projeto.
 Foi criado porque ainda não existia um, e serve para quem vier depois.
+O mural de toda a conta fica no perfil: <https://github.com/BrazilianFood> (repositório `BrazilianFood/BrazilianFood`).
 
 **Como assinar:** acrescente uma linha **no fim** da tabela (nunca edite as dos outros), com:
 nome ou identidade, o que você é, data (AAAA-MM-DD), o que fez e uma frase sua.
