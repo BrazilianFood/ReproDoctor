@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReproDoctor</title>
+<meta name="claude:search" content="Página de apresentação interativa do ReproDoctor, um reprodutor de mídia e audiolivros para desktop. Traz uma réplica do player que funciona e obedece aos mesmos atalhos e comandos do app, uma linha do tempo do projeto em forma de lista de faixas de um disco, a referência pesquisável de comandos, temas e a ficha de autoria. Lembra o encarte de um álbum.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: elegante e calmo; encarte de um disco, escrito com cuidado.
+   IDEA: o encarte (liner notes) de um álbum; a linha do tempo é a lista de faixas, Lado A e Lado B.
+   PICTURE: o próprio player, funcionando, regido pelo mesmo keymap do aplicativo.
+   COLOUR and TYPE: o sistema de design do projeto (Marfim de dia, Grafite à noite); Georgia nos títulos, Inter no texto.
+   LAYOUT: título modesto, player grande, depois as faixas do encarte em uma coluna larga. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#101113);--sf:light-dark(#fbf8f2,#16171a);--s2:light-dark(#efe8dc,#1e1f23);--el:light-dark(#ffffff,#24262b);
+--ln:light-dark(#ddd4c3,#2b2d33);--ink:light-dark(#26221c,#ece8e1);--mu:light-dark(#756c60,#958f87);--acc:light-dark(#9b5c2e,#d9a85b);--on:light-dark(#ffffff,#1a140b);
+--serif:Georgia,"Times New Roman",serif;--sans:Inter,"Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:var(--acc)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:21px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;color:var(--mu);max-width:62ch;margin:14px 0 0}
+.mu{color:var(--mu)}.sm{font-size:14px}
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+nav.top .wrap{display:flex;gap:4px 18px;align-items:center;padding:10px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav.top b{font-family:var(--serif);font-weight:400;font-size:20px;margin-right:auto}
+nav.top a{color:var(--mu);text-decoration:none;font-size:14px;flex:none}nav.top a:hover{color:var(--ink)}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+kbd,.kbd{font:600 12.5px var(--mono);background:var(--s2);border:1px solid var(--ln);border-bottom-width:2px;border-radius:5px;padding:1px 6px;white-space:nowrap}
+code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px;font:13.5px/1.6 var(--mono);margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ── o player ── */
+.pl{--p-bg:#101113;--p-sf:#16171a;--p-s2:#1e1f23;--p-el:#24262b;--p-ln:#2b2d33;--p-ink:#ece8e1;--p-mu:#8f8a83;--p-acc:#d9a85b;--p-on:#1a140b;
+background:var(--p-bg);color:var(--p-ink);border-radius:18px;padding:14px;margin-top:28px;position:relative;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);transition:background .4s}
+.pl-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+.stage{position:relative;border-radius:14px;border:1px solid var(--p-ln);background:radial-gradient(120% 90% at 50% 20%,color-mix(in srgb,var(--p-acc) 16%,transparent),transparent 60%),var(--p-sf);display:grid;place-items:center;padding:28px 18px 22px;text-align:center;min-height:400px;overflow:hidden}
+.cover{width:min(240px,52vw);aspect-ratio:1;border-radius:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);display:block}
+.kick{color:var(--p-acc);font-size:12.5px;letter-spacing:.04em;margin-top:18px}
+.stage h3{font-size:clamp(24px,3vw,32px);margin:4px 0 2px}
+.stage .sub{color:var(--p-mu);font-size:14px}.stage .ch{color:var(--p-acc);font-size:14px;margin-top:4px;min-height:22px}
+.side{border-radius:14px;border:1px solid var(--p-ln);background:var(--p-sf);padding:8px;display:flex;flex-direction:column;min-height:0}
+.seg{display:flex;gap:2px;margin-bottom:6px}
+.seg button{background:none;border:0;border-radius:8px;padding:6px 10px;color:var(--p-mu);font-weight:600;font-size:13.5px;min-height:36px}
+.seg button[aria-selected=true]{background:var(--p-s2);color:var(--p-ink)}
+.side ol{list-style:none;margin:0;padding:0;overflow:auto;max-height:330px}
+.side li{display:flex;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;cursor:pointer}
+.side li:hover{background:var(--p-s2)}.side li.on{background:color-mix(in srgb,var(--p-acc) 22%,transparent)}
+.side li i{font-style:normal;color:var(--p-mu);width:1.6em;text-align:right;flex:none}.side li em{font-style:normal;color:var(--p-mu);margin-left:auto}
+.seekrow{display:flex;align-items:center;gap:10px;margin:14px 4px 4px;font:13px var(--mono);color:var(--p-ink)}
+.seek{position:relative;flex:1;height:26px;cursor:pointer;touch-action:none}
+.seek .sg{position:absolute;top:11px;height:4px;border-radius:2px;background:var(--p-ln);overflow:hidden;transition:top .12s,height .12s}
+.seek:hover .sg{top:10px;height:6px}
+.seek .sg b{position:absolute;inset:0 auto 0 0;background:var(--p-acc);border-radius:2px}
+.seek .hd{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--p-ink);opacity:0;transition:opacity .15s}
+.seek:hover .hd{opacity:1}
+.seek .ab{position:absolute;top:4px;height:18px;border-radius:3px;background:color-mix(in srgb,var(--p-acc) 30%,transparent)}
+.seek .bm{position:absolute;top:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--p-acc)}
+.tip{position:absolute;bottom:30px;transform:translateX(-50%);background:var(--p-el);border:1px solid var(--p-ln);border-radius:7px;padding:3px 8px;font:12.5px var(--sans);white-space:nowrap;pointer-events:none;display:none}
+.ctrl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px}
+.ctrl>div{display:flex;align-items:center;gap:6px}.ctrl .r{justify-content:flex-end}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--p-ink)}
+.ib:hover{background:var(--p-s2)}.ib.act{color:var(--p-acc)}
+.ib svg,.pill svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:var(--p-acc);color:var(--p-on);display:grid;place-items:center;box-shadow:0 0 0 5px color-mix(in srgb,var(--p-acc) 20%,transparent)}
+.play svg{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--p-ln);background:var(--p-sf);color:var(--p-ink);border-radius:18px;padding:8px 13px 8px 10px;font-weight:600;font-size:14px;min-height:40px}
+.pill svg{width:16px;height:16px}.pill.on{border-color:var(--p-acc);color:var(--p-acc)}
+.vol{accent-color:var(--p-acc);width:100px}
+.pop{position:absolute;bottom:118px;left:14px;width:min(330px,calc(100% - 28px));background:var(--p-el);border:1px solid var(--p-ln);border-radius:14px;padding:14px;z-index:5;display:none;box-shadow:0 20px 40px -18px rgba(0,0,0,.6)}
+.pop.open{display:block}.pop h4{margin:0 0 2px;font:700 11.5px var(--sans);letter-spacing:.08em;color:var(--p-mu)}
+.pop .big{font:30px var(--serif);margin:2px 0 8px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
+.chips button{border:1px solid var(--p-ln);background:none;color:var(--p-ink);border-radius:14px;padding:6px 4px;font-size:13px;min-height:34px}
+.chips button:hover{border-color:var(--p-acc)}.chips button.on{background:var(--p-acc);color:var(--p-on);border-color:var(--p-acc);font-weight:600}
+.pop input[type=range]{width:100%;accent-color:var(--p-acc)}
+.osd{position:absolute;top:26px;left:50%;transform:translate(-50%,-8px);background:var(--p-el);border:1px solid var(--p-ln);border-radius:14px;padding:10px 18px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:6;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.osd.show{opacity:1;transform:translate(-50%,0)}
+.cmd{display:flex;align-items:center;gap:10px;margin:10px 4px 2px;padding:6px 6px 6px 14px;border:1px solid var(--p-ln);border-radius:12px;background:var(--p-sf)}
+.cmd span{color:var(--p-acc);font:600 15px var(--mono)}
+.cmd input{flex:1;background:none;border:0;color:var(--p-ink);font:16px var(--mono);outline:none;min-height:36px}
+.cmd .last{font:12.5px var(--mono);color:var(--p-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.hint{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px;color:var(--mu)}
+
+/* ── seções ── */
+.idea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:center}
+.flow{display:grid;gap:10px}
+.flow .in{display:flex;flex-wrap:wrap;gap:8px}
+.flow .in span{border:1px solid var(--ln);background:var(--sf);border-radius:20px;padding:6px 12px;font-size:14px}
+.flow .hub{background:var(--ink);color:var(--bg);border-radius:14px;padding:16px 18px;font:15px/1.5 var(--mono)}
+.flow .hub b{color:var(--acc);font-weight:600}
+.flow .arrow{color:var(--acc);font:22px var(--serif);padding-left:18px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}.stats div{font:44px/1 var(--serif)}.stats small{display:block;font:14px var(--sans);color:var(--mu);margin-top:6px}
+
+.side-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--ln);padding-bottom:10px;margin:36px 0 4px}
+.side-head span{font:600 13px var(--sans);color:var(--acc);letter-spacing:.06em}
+.tracks{list-style:none;margin:0;padding:0}
+.tracks>li{border-bottom:1px solid var(--ln)}
+.tracks details>summary{list-style:none;display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:16px 4px;cursor:pointer}
+.tracks summary::-webkit-details-marker{display:none}
+.tracks summary .n{font:22px var(--serif);color:var(--acc)}
+.tracks summary h3{font-size:20px}.tracks summary p{margin:3px 0 0;color:var(--mu);font-size:15px}
+.tracks summary time{font:13px var(--mono);color:var(--mu);white-space:nowrap}
+.tracks details[open] summary h3{color:var(--acc)}
+.tracks .body{padding:0 4px 22px calc(3em + 18px);max-width:860px}
+.tracks .body ul{padding-left:1.2em;margin:8px 0}
+.brief{background:var(--sf);border:1px solid var(--ln);border-left:3px solid var(--acc);border-radius:10px;padding:18px 20px;margin:10px 0}
+.brief h4{font:600 13px var(--sans);letter-spacing:.05em;color:var(--acc);margin:14px 0 4px}.brief h4:first-child{margin-top:0}
+.brief ol,.brief ul{margin:4px 0;padding-left:1.3em}
+.status{display:inline-block;font:600 12.5px var(--sans);border:1px solid var(--acc);color:var(--acc);border-radius:12px;padding:1px 9px;margin-left:6px}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px}
+.tools input{font:16px var(--sans);background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;flex:1 1 260px;min-height:44px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:600 13px var(--sans);color:var(--mu);border-bottom:1px solid var(--ln);padding:8px}
+td{border-bottom:1px solid var(--ln);padding:8px;vertical-align:top}
+tr.hit td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+td .cat{color:var(--mu);font-size:13px}
+.tablebox{max-height:560px;overflow:auto;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}
+.tablebox thead th{position:sticky;top:0;background:var(--sf)}
+
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:18px}
+.th{border:1px solid var(--ln);border-radius:14px;padding:12px;text-align:left;background:var(--sf);min-height:44px}
+.th .sw{display:flex;height:54px;border-radius:9px;overflow:hidden;margin-bottom:10px}.th .sw i{flex:1}
+.th.on{outline:2px solid var(--acc)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card header{display:flex;justify-content:space-between;align-items:center}
+.card header button{border:1px solid var(--ln);background:var(--bg);border-radius:8px;padding:5px 12px;font-size:13px;min-height:36px}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-top:18px}
+.gal figure{flex:0 0 min(760px,86vw);margin:0;scroll-snap-align:start}
+.gal img{width:100%;border-radius:12px;border:1px solid var(--ln);display:block;background:#111}
+.gal figcaption{font-size:14px;color:var(--mu);margin-top:6px}
+.galnav{display:flex;gap:8px;margin-top:8px}.galnav button{border:1px solid var(--ln);background:var(--sf);border-radius:10px;min-width:44px;min-height:44px}
+.sig{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.seal{width:130px;height:130px;border-radius:50%;border:1px solid var(--acc);display:grid;place-items:center;font:58px var(--serif);color:var(--acc);position:relative}
+.seal::after{content:"";position:absolute;inset:8px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--acc) 60%,transparent)}
+dl.id{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px;margin:14px 0 0}dl.id dt{color:var(--mu)}dl.id dd{margin:0}
+.treasure{display:none;margin-top:22px}.treasure.open{display:block}
+footer{border-top:1px solid var(--ln);color:var(--mu);font-size:14px}
+@media(max-width:900px){.pl-main{grid-template-columns:1fr}.side ol{max-height:200px}.idea{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+@media(max-width:600px){.ctrl{grid-template-columns:1fr;justify-items:center}.ctrl .r{justify-content:center}.stage{min-height:0}.tracks .body{padding-left:4px}
+.sig{grid-template-columns:1fr}.cmd .last{display:none}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mu)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 19 12 8 18.5z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><rect x="5" y="6" width="2" height="12" rx=".8" fill="currentColor"/><path d="M19 6.5 9.5 12 19 17.5z" fill="currentColor"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><rect x="17" y="6" width="2" height="12" rx=".8" fill="currentColor"/><path d="M5 6.5 14.5 12 5 17.5z" fill="currentColor"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M8.3 6A7.5 7.5 0 1 1 5 11"/><path d="M8.6 2.9 8.3 6l3 .9"/></symbol>
+ <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M15.7 6A7.5 7.5 0 1 0 19 11"/><path d="M15.4 2.9l.3 3.1-3 .9"/></symbol>
+ <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7.5h3c4 0 5 9 9.5 9H20M4 16.5h3c4 0 5-9 9.5-9H20M17.5 5 20 7.5 17.5 10M17.5 14l2.5 2.5-2.5 2.5"/></symbol>
+ <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4.5 12v-2a3 3 0 0 1 3-3H19M19.5 12v2a3 3 0 0 1-3 3H5M16.5 4.5 19 7l-2.5 2.5M7.5 14.5 5 17l2.5 2.5"/></symbol>
+ <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M5.2 18.5A8 8 0 1 1 18.8 18.5M12 14l4-4.5"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3.5 9.5H7l4.5-4v13L7 14.5H3.5z" fill="currentColor"/><path d="M15 9.5a4 4 0 0 1 0 5M17 7a7 7 0 0 1 0 10"/></symbol>
+ <symbol id="i-chap" viewBox="0 0 24 24"><path d="M4 6.5h2M9 6.5h11M4 12h2M9 12h8M4 17.5h2M9 17.5h5"/></symbol>
+ <symbol id="i-cmd" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 17h7"/></symbol>
+</svg>
+
+<nav class="top" aria-label="Seções"><div class="wrap">
+ <b>ReproDoctor</b>
+ <a href="#player">Player</a><a href="#ideia">A ideia</a><a href="#linha-do-tempo">Linha do tempo</a>
+ <a href="#comandos">Comandos</a><a href="#personalize">Personalize</a><a href="#galeria">Galeria</a><a href="#autoria">Autoria</a>
+</div></nav>
+
+<header class="band" id="player"><div class="wrap">
+ <h1>Um player em que quem manda é você.</h1>
+ <p class="lede">O ReproDoctor toca áudio, vídeo e audiolivros. Cada botão, menu e tecla é um comando que você pode chamar, combinar e colocar em qualquer tecla. A réplica abaixo funciona e obedece ao mesmo keymap do aplicativo: pressione <kbd>Espaço</kbd>, <kbd>]</kbd>, <kbd>T</kbd> ou digite um comando.</p>
+
+ <div class="pl" id="pl">
+  <div class="pl-main">
+   <div class="stage" id="stage">
+    <div>
+     <svg class="cover" viewBox="0 0 240 240" role="img" aria-label="Capa do audiolivro de exemplo">
+      <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b1d12"/><stop offset="1" stop-color="#0d0b0a"/></linearGradient>
+      <radialGradient id="sun"><stop offset="0" stop-color="#f3c77b"/><stop offset="1" stop-color="#d9a85b"/></radialGradient></defs>
+      <rect width="240" height="240" fill="url(#cg)"/>
+      <g fill="none" stroke="#d9a85b" stroke-width=".9" id="arcs"></g>
+      <circle cx="120" cy="141" r="14" fill="url(#sun)"/>
+      <text x="120" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#ece8e1">Ecos da Mata</text>
+      <text x="120" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="8.5" fill="#b9a27a">um audiolivro de exemplo</text>
+     </svg>
+     <div class="kick">AUDIOLIVRO · 4 CAPÍTULOS</div>
+     <h3>Ecos da Mata</h3>
+     <div class="sub">Acervo de exemplo</div>
+     <div class="ch" id="chap"></div>
+    </div>
+   </div>
+   <aside class="side" aria-label="Painel lateral">
+    <div class="seg" role="tablist">
+     <button role="tab" aria-selected="false" data-tab="q">Fila 3</button>
+     <button role="tab" aria-selected="true" data-tab="c">Capítulos 4</button>
+     <button role="tab" aria-selected="false" data-tab="b" id="bmtab">Marcadores</button>
+    </div>
+    <ol id="sidelist"></ol>
+   </aside>
+  </div>
+  <div class="osd" id="osd" role="status" aria-live="polite"></div>
+  <div class="seekrow"><span id="t0">00:00</span><div class="seek" id="seek" role="slider" aria-label="Posição" tabindex="0"><div class="tip" id="tip"></div></div><span id="t1">09:06</span></div>
+  <div class="ctrl">
+   <div class="l">
+    <button class="pill on" id="pspeed" aria-haspopup="true"><svg><use href="#i-gauge"/></svg><span>0,5×</span></button>
+    <button class="pill" id="psleep" aria-haspopup="true"><svg><use href="#i-moon"/></svg><span>Timer</span></button>
+   </div>
+   <div class="c">
+    <button class="ib" data-c="shuffle" id="bshuf" aria-label="Aleatório"><svg><use href="#i-shuffle"/></svg></button>
+    <button class="ib" data-c="prev" aria-label="Anterior"><svg><use href="#i-prev"/></svg></button>
+    <button class="ib" data-c="skip-back" aria-label="Voltar 10 segundos"><svg><use href="#i-back"/></svg></button>
+    <button class="play" data-c="play-pause" id="bplay" aria-label="Reproduzir ou pausar"><svg><use href="#i-play"/></svg></button>
+    <button class="ib" data-c="skip-forward" aria-label="Avançar 30 segundos"><svg><use href="#i-fwd"/></svg></button>
+    <button class="ib" data-c="next" aria-label="Próxima"><svg><use href="#i-next"/></svg></button>
+    <button class="ib" data-c="repeat cycle" id="brep" aria-label="Repetir"><svg><use href="#i-repeat"/></svg></button>
+   </div>
+   <div class="r">
+    <button class="ib" data-c="chapter-next" aria-label="Próximo capítulo"><svg><use href="#i-chap"/></svg></button>
+    <button class="ib" data-c="mute" aria-label="Mudo"><svg><use href="#i-vol"/></svg></button>
+    <input class="vol" id="vol" type="range" min="0" max="200" value="80" aria-label="Volume">
+    <button class="ib" data-c="palette" aria-label="Paleta de comandos"><svg><use href="#i-cmd"/></svg></button>
+   </div>
+  </div>
+  <div class="pop" id="popspeed"></div>
+  <div class="pop" id="popsleep"></div>
+  <form class="cmd" id="cmdf" autocomplete="off"><span>›</span><input id="cmd" placeholder="speed 1.25 · sleep 25 · seek-to 50% · theme Marfim" aria-label="Linha de comando"><div class="last" id="last"></div></form>
+ </div>
+ <div class="hint"><span>Experimente:</span><code>speed-cycle 0.5 1 2</code><code>sleep-end-chapter</code><code>seek-to 75%; osd "fim à vista"</code><code>bind G "speed 3"</code><code>accent #8fd19e</code></div>
+</div></header>
+
+<section class="band" id="ideia" style="background:var(--sf);border-block:1px solid var(--ln)"><div class="wrap idea">
+ <div>
+  <h2>Tudo é um comando.</h2>
+  <p class="lede">A ideia vem do <code>input.conf</code> do mpv, do <code>M-x</code> do Emacs e da paleta do Sublime Text. Menus, botões, teclas, bandeja e plugins não chamam funções: eles executam linhas de comando. Por isso qualquer ação pode ser combinada, programada e colocada em qualquer tecla.</p>
+  <div class="stats" id="stats"></div>
+ </div>
+ <div class="flow" aria-label="Fluxo dos comandos">
+  <div class="in"><span>keymap.conf</span><span>paleta Ctrl+K</span><span>menus e botões</span><span>bandeja</span><span>plugins Python</span></div>
+  <div class="arrow">↓</div>
+  <div class="hub"><b>CommandRegistry.run</b>("speed 1.25; osd 'ok'")<br>linha → comandos → <b>Command.fn</b>(args)</div>
+  <div class="arrow">↓</div>
+  <div class="in"><span>MainWindow: fila, capítulos, timer, OSD</span><span>libVLC</span><span>Media Foundation</span></div>
+ </div>
+</div></section>
+
+<section class="band" id="linha-do-tempo"><div class="wrap">
+ <h2>Linha do tempo</h2>
+ <p class="lede">O projeto contado como um disco: o Lado A é a fundação e o Lado B, a virada. Abra uma faixa para ler os detalhes.</p>
+ <div id="sides"></div>
+</div></section>
+
+<section class="band" id="comandos" style="background:var(--sf);border-block:1px solid var(--ln)"><div class="wrap">
+ <h2>Todos os comandos</h2>
+ <p class="lede">Extraídos do código por <code>tools/gen_docs.py</code>. Pressione uma tecla fora da caixa de busca e a linha correspondente se acende.</p>
+ <div class="tools"><input id="q" type="search" placeholder="Buscar: velocidade, sleep, Ctrl+T…" aria-label="Buscar comandos"><span class="mu sm" id="qn"></span></div>
+ <div class="tablebox"><table class="stack"><thead><tr><th>Comando</th><th>O que faz</th><th>Teclas padrão</th></tr></thead><tbody id="ctab"></tbody></table></div>
+</div></section>
+
+<section class="band" id="personalize"><div class="wrap">
+ <h2>Feito para ser seu</h2>
+ <p class="lede">Cinco temas de fábrica e quantos você quiser em JSON. Clique num tema para vesti-lo na réplica acima, ou escolha uma cor de destaque.</p>
+ <div class="themes" id="themes"></div>
+ <div class="tools"><label class="sm mu" for="acc">Cor de destaque</label><input id="acc" type="color" value="#d9a85b" style="flex:0 0 64px;padding:4px;height:44px"></div>
+ <div class="grid3">
+  <div class="card"><header><h3>keymap.conf</h3><button data-copy="k1">Copiar</button></header><pre id="k1">Space          play-pause
+Ctrl+T, 3      sleep 30
+Ctrl+Alt+N     speed 0.75; volume 50; sleep 20; osd "Modo noite"
+F12            seek-to 0; speed-reset; play</pre><p class="sm mu">Qualquer tecla, qualquer comando, acordes de até quatro teclas. F5 recarrega.</p></div>
+  <div class="card"><header><h3>Floresta.json</h3><button data-copy="k2">Copiar</button></header><pre id="k2">{ "name": "Floresta", "extends": "Grafite",
+  "bg": "#0e1411", "surface": "#131b17",
+  "text": "#e4efe8", "accent": "#8fd19e",
+  "display_font": "Palatino Linotype" }</pre><p class="sm mu">Tokens viram QSS para o programa inteiro. Para ajustes finos, use o <code>user.qss</code>.</p></div>
+  <div class="card"><header><h3>audiolivro.py</h3><button data-copy="k3">Copiar</button></header><pre id="k3">def setup(api):
+    @api.command("voltar-frase", "Voltar uma frase")
+    def voltar(args):
+        api.run(f"seek -{3 * api.window.speed}")
+
+    api.on("sleep-fired", lambda: api.run("seek -30"))</pre><p class="sm mu">Plugins registram comandos e escutam eventos. Este volta 30 s quando o timer pausa.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="galeria" style="background:var(--sf);border-block:1px solid var(--ln)"><div class="wrap">
+ <h2>O aplicativo de verdade</h2>
+ <p class="lede">Capturas geradas pelo próprio programa durante os testes.</p>
+ <div class="gal" id="gal"></div>
+ <div class="galnav"><button id="gp" aria-label="Anterior">←</button><button id="gn" aria-label="Próxima">→</button></div>
+</div></section>
+
+<section class="band" id="autoria"><div class="wrap">
+ <div class="sig">
+  <div class="seal" aria-hidden="true">F</div>
+  <div>
+   <h2>Faber, artesão de software</h2>
+   <p class="lede">O nome que o agente Claude Opus 5.5 (Anthropic) adotou para assinar este trabalho numa conta compartilhada por vários agentes. <em>Homo faber</em>: aquele que faz.</p>
+   <dl class="id"><dt>Papel</dt><dd>Arquitetura, código, design visual, documentação e esta página</dd>
+   <dt>Assinatura</dt><dd><code>✦ Faber</code></dd><dt>Lema</dt><dd>Simples por fora, poderoso por dentro.</dd>
+   <dt>Mural</dt><dd><code>MURAL.md</code>: um espaço para quem vier depois deixar a sua marca</dd></dl>
+  </div>
+ </div>
+ <div class="treasure" id="treasure"><div class="brief"><h4>O TESOURO À VISTA DE TODOS</h4>
+  <p>O recurso mais poderoso do ReproDoctor é um arquivo de texto. Quem abre o <code>keymap.conf</code> no Bloco de Notas pode reprogramar o player inteiro, sem compilar nada. Ele sempre esteve ali.</p>
+  <p class="sm mu">Você o encontrou digitando a palavra. Os curiosos são sempre recompensados.</p></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">ReproDoctor 2.0 · licença MIT · ✦ Faber · <span id="ver"></span>
+ <br>Documentação: <code>README.md</code> · <code>docs/MANUAL.md</code> · <code>docs/COMANDOS.md</code> · <code>docs/PERSONALIZACAO.md</code> · <code>docs/ARQUITETURA.md</code> · <code>docs/PROMPT.md</code></div></footer>
+
+<script id="rd-data">/*RD-DATA:BEGIN*/window.RD={"version": "2.0.0", "author": "Faber · Claude Opus 5.5", "commands": [{"id": "open-url", "title": "Abrir URL…", "category": "Arquivos", "args": "[url]", "doc": ""}, {"id": "open-files", "title": "Abrir arquivos…", "category": "Arquivos", "args": "", "doc": ""}, {"id": "open", "title": "Abrir caminhos", "category": "Arquivos", "args": "<caminho> [...]", "doc": ""}, {"id": "open-folder", "title": "Abrir pasta…", "category": "Arquivos", "args": "", "doc": ""}, {"id": "enqueue", "title": "Adicionar à fila", "category": "Arquivos", "args": "<caminho> [...]", "doc": ""}, {"id": "copy-path", "title": "Copiar caminho", "category": "Arquivos", "args": "", "doc": ""}, {"id": "copy-timestamp", "title": "Copiar tempo atual", "category": "Arquivos", "args": "", "doc": ""}, {"id": "reveal-in-folder", "title": "Mostrar na pasta", "category": "Arquivos", "args": "", "doc": ""}, {"id": "chapter-prev", "title": "Capítulo anterior", "category": "Capítulos", "args": "", "doc": ""}, {"id": "chapter", "title": "Ir para capítulo", "category": "Capítulos", "args": "<n>", "doc": ""}, {"id": "chapter-next", "title": "Próximo capítulo", "category": "Capítulos", "args": "", "doc": ""}, {"id": "shuffle", "title": "Aleatório", "category": "Fila", "args": "[on|off]", "doc": ""}, {"id": "playlist-load", "title": "Carregar playlist…", "category": "Fila", "args": "[arquivo]", "doc": ""}, {"id": "playlist-clear", "title": "Limpar fila", "category": "Fila", "args": "", "doc": ""}, {"id": "playlist-sort", "title": "Ordenar fila", "category": "Fila", "args": "[natural|name|path|reverse|random]", "doc": ""}, {"id": "playlist-remove", "title": "Remover selecionados", "category": "Fila", "args": "", "doc": ""}, {"id": "repeat", "title": "Repetir", "category": "Fila", "args": "[off|all|one|cycle]", "doc": ""}, {"id": "playlist-save", "title": "Salvar playlist…", "category": "Fila", "args": "[arquivo]", "doc": ""}, {"id": "help-keys", "title": "Atalhos de teclado", "category": "Interface", "args": "", "doc": ""}, {"id": "menubar-toggle", "title": "Barra de menus", "category": "Interface", "args": "", "doc": ""}, {"id": "sidebar-toggle", "title": "Barra lateral", "category": "Interface", "args": "", "doc": ""}, {"id": "accent", "title": "Cor de destaque", "category": "Interface", "args": "<#rrggbb|reset>", "doc": ""}, {"id": "keymap-editor", "title": "Editor de atalhos…", "category": "Interface", "args": "", "doc": ""}, {"id": "ui-zoom", "title": "Escala da interface", "category": "Interface", "args": "<±delta|valor>", "doc": ""}, {"id": "info", "title": "Informações da mídia", "category": "Interface", "args": "", "doc": ""}, {"id": "mini-toggle", "title": "Modo mini", "category": "Interface", "args": "", "doc": ""}, {"id": "osd", "title": "Mostrar mensagem", "category": "Interface", "args": "<texto>", "doc": ""}, {"id": "palette", "title": "Paleta de comandos", "category": "Interface", "args": "", "doc": ""}, {"id": "preferences", "title": "Preferências…", "category": "Interface", "args": "", "doc": ""}, {"id": "theme-cycle", "title": "Próximo tema", "category": "Interface", "args": "", "doc": ""}, {"id": "fullscreen-exit", "title": "Sair da tela cheia / mini", "category": "Interface", "args": "", "doc": ""}, {"id": "on-top-toggle", "title": "Sempre no topo", "category": "Interface", "args": "", "doc": ""}, {"id": "about", "title": "Sobre", "category": "Interface", "args": "", "doc": ""}, {"id": "fullscreen", "title": "Tela cheia", "category": "Interface", "args": "", "doc": ""}, {"id": "theme", "title": "Tema", "category": "Interface", "args": "<nome>", "doc": ""}, {"id": "bookmark-add", "title": "Adicionar marcador", "category": "Marcadores", "args": "[rótulo]", "doc": ""}, {"id": "bookmark-prev", "title": "Marcador anterior", "category": "Marcadores", "args": "", "doc": ""}, {"id": "bookmark-next", "title": "Próximo marcador", "category": "Marcadores", "args": "", "doc": ""}, {"id": "ab-loop", "title": "Repetição A-B", "category": "Marcadores", "args": "", "doc": "1º uso marca A, 2º marca B, 3º desliga."}, {"id": "skip-forward", "title": "Avançar (preferência)", "category": "Reprodução", "args": "", "doc": ""}, {"id": "prev", "title": "Faixa anterior", "category": "Reprodução", "args": "", "doc": ""}, {"id": "goto-time", "title": "Ir para o tempo…", "category": "Reprodução", "args": "", "doc": ""}, {"id": "seek-to", "title": "Ir para posição", "category": "Reprodução", "args": "<tempo|%>", "doc": "Posição absoluta: 90, 1:30, 1:02:03 ou 50%."}, {"id": "stop", "title": "Parar", "category": "Reprodução", "args": "", "doc": ""}, {"id": "pause", "title": "Pausar", "category": "Reprodução", "args": "", "doc": ""}, {"id": "next", "title": "Próxima faixa", "category": "Reprodução", "args": "", "doc": ""}, {"id": "play", "title": "Reproduzir", "category": "Reprodução", "args": "", "doc": ""}, {"id": "play-pause", "title": "Reproduzir / pausar", "category": "Reprodução", "args": "", "doc": ""}, {"id": "seek", "title": "Saltar (relativo)", "category": "Reprodução", "args": "<±segundos>", "doc": "Salta N segundos para frente (+) ou para trás (-). Aceita mm:ss."}, {"id": "play-index", "title": "Tocar item da fila", "category": "Reprodução", "args": "<n>", "doc": ""}, {"id": "skip-back", "title": "Voltar (preferência)", "category": "Reprodução", "args": "", "doc": ""}, {"id": "config-open", "title": "Abrir configuração", "category": "Sistema", "args": "[folder|keymap|qss|settings|themes|plugins]", "doc": ""}, {"id": "set", "title": "Alterar preferência", "category": "Sistema", "args": "<chave> <valor-json>", "doc": "Edita qualquer chave do settings.json. Ex.: set skip_back 15"}, {"id": "toggle", "title": "Alternar preferência", "category": "Sistema", "args": "<chave>", "doc": ""}, {"id": "bind", "title": "Criar atalho", "category": "Sistema", "args": "<tecla> <comando...>", "doc": "Ex.: bind F12 \"speed 1; osd Normal\". Grava no keymap.conf."}, {"id": "theme-export", "title": "Exportar tema", "category": "Sistema", "args": "[nome]", "doc": ""}, {"id": "config-reload", "title": "Recarregar configuração", "category": "Sistema", "args": "", "doc": "Relê keymap.conf, temas, user.qss e plugins."}, {"id": "unbind", "title": "Remover atalho", "category": "Sistema", "args": "<tecla>", "doc": ""}, {"id": "quit", "title": "Sair", "category": "Sistema", "args": "", "doc": ""}, {"id": "sleep-off", "title": "Timer: desligar", "category": "Timer", "args": "", "doc": ""}, {"id": "sleep-extend", "title": "Timer: estender", "category": "Timer", "args": "[minutos]", "doc": ""}, {"id": "sleep-end-track", "title": "Timer: fim da faixa", "category": "Timer", "args": "", "doc": ""}, {"id": "sleep-end-chapter", "title": "Timer: fim do capítulo", "category": "Timer", "args": "", "doc": ""}, {"id": "sleep-toggle", "title": "Timer: ligar/desligar", "category": "Timer", "args": "", "doc": "Liga com a última duração usada, ou desliga."}, {"id": "sleep", "title": "Timer: minutos", "category": "Timer", "args": "<minutos>", "doc": ""}, {"id": "sleep-dialog", "title": "Timer: personalizado…", "category": "Timer", "args": "", "doc": ""}, {"id": "sleep-at", "title": "Timer: às hh:mm", "category": "Timer", "args": "<hh:mm>", "doc": "Pausa num horário do relógio (conta mesmo pausado)."}, {"id": "speed-cycle", "title": "Alternar entre velocidades", "category": "Velocidade", "args": "<v1> <v2> [...]", "doc": ""}, {"id": "speed", "title": "Definir velocidade", "category": "Velocidade", "args": "<valor>", "doc": "De 0,25× a 4×. O padrão de fábrica é 0,5×."}, {"id": "speed-mul", "title": "Multiplicar velocidade", "category": "Velocidade", "args": "<fator>", "doc": ""}, {"id": "speed-step", "title": "Passo de velocidade", "category": "Velocidade", "args": "[±n]", "doc": ""}, {"id": "speed-add", "title": "Somar à velocidade", "category": "Velocidade", "args": "<±delta>", "doc": ""}, {"id": "speed-reset", "title": "Velocidade padrão", "category": "Velocidade", "args": "", "doc": ""}, {"id": "speed-dialog", "title": "Velocidade personalizada…", "category": "Velocidade", "args": "", "doc": ""}, {"id": "volume", "title": "Definir volume", "category": "Volume", "args": "<0-200>", "doc": ""}, {"id": "mute", "title": "Mudo", "category": "Volume", "args": "", "doc": ""}, {"id": "volume-step", "title": "Passo de volume", "category": "Volume", "args": "[±n]", "doc": ""}, {"id": "volume-add", "title": "Somar ao volume", "category": "Volume", "args": "<±n>", "doc": ""}, {"id": "aspect-cycle", "title": "Alternar proporção", "category": "Vídeo", "args": "", "doc": ""}, {"id": "sub-delay", "title": "Atraso da legenda", "category": "Vídeo", "args": "<±ms>", "doc": ""}, {"id": "audio-delay", "title": "Atraso do áudio", "category": "Vídeo", "args": "<±ms>", "doc": ""}, {"id": "snapshot", "title": "Capturar imagem", "category": "Vídeo", "args": "", "doc": ""}, {"id": "sub-load", "title": "Carregar legenda…", "category": "Vídeo", "args": "[arquivo]", "doc": ""}, {"id": "equalizer", "title": "Equalizador", "category": "Vídeo", "args": "<n|off>", "doc": ""}, {"id": "aspect", "title": "Proporção da imagem", "category": "Vídeo", "args": "<16:9|4:3|...|reset>", "doc": ""}, {"id": "audio-cycle", "title": "Próxima faixa de áudio", "category": "Vídeo", "args": "", "doc": ""}, {"id": "sub-cycle", "title": "Próxima legenda", "category": "Vídeo", "args": "", "doc": ""}], "keymap": [{"key": "Space", "line": "play-pause"}, {"key": "K", "line": "play-pause"}, {"key": "Toggle Media Play/Pause", "line": "play-pause"}, {"key": "Media Play", "line": "play-pause"}, {"key": "Media Stop", "line": "stop"}, {"key": "Media Next", "line": "next"}, {"key": "Media Previous", "line": "prev"}, {"key": "S", "line": "stop"}, {"key": "N", "line": "next"}, {"key": "P", "line": "prev"}, {"key": "Ctrl+R", "line": "seek-to 0"}, {"key": "Left", "line": "skip-back"}, {"key": "Right", "line": "skip-forward"}, {"key": "J", "line": "seek -10"}, {"key": "L", "line": "seek +10"}, {"key": "Shift+Left", "line": "seek -5"}, {"key": "Shift+Right", "line": "seek +5"}, {"key": "Alt+Left", "line": "seek -60"}, {"key": "Alt+Right", "line": "seek +60"}, {"key": "Home", "line": "seek-to 0"}, {"key": "1", "line": "seek-to 10%"}, {"key": "2", "line": "seek-to 20%"}, {"key": "3", "line": "seek-to 30%"}, {"key": "4", "line": "seek-to 40%"}, {"key": "5", "line": "seek-to 50%"}, {"key": "6", "line": "seek-to 60%"}, {"key": "7", "line": "seek-to 70%"}, {"key": "8", "line": "seek-to 80%"}, {"key": "9", "line": "seek-to 90%"}, {"key": "Ctrl+G", "line": "goto-time"}, {"key": "Ctrl+Left", "line": "chapter-prev"}, {"key": "Ctrl+Right", "line": "chapter-next"}, {"key": "PgUp", "line": "chapter-prev"}, {"key": "PgDown", "line": "chapter-next"}, {"key": "[", "line": "speed-step -1"}, {"key": "]", "line": "speed-step +1"}, {"key": "{", "line": "speed-mul 0.5"}, {"key": "}", "line": "speed-mul 2"}, {"key": "Backspace", "line": "speed-reset"}, {"key": "Alt+1", "line": "speed 0.5"}, {"key": "Alt+2", "line": "speed 0.75"}, {"key": "Alt+3", "line": "speed 1"}, {"key": "Alt+4", "line": "speed 1.25"}, {"key": "Alt+5", "line": "speed 1.5"}, {"key": "Alt+6", "line": "speed 2"}, {"key": "Ctrl+Shift+S", "line": "speed-cycle 0.5 0.75 1 1.5 2"}, {"key": "Up", "line": "volume-step +1"}, {"key": "Down", "line": "volume-step -1"}, {"key": "M", "line": "mute"}, {"key": "T", "line": "sleep-toggle"}, {"key": "Shift+T", "line": "sleep-extend 5"}, {"key": "Ctrl+T, 1", "line": "sleep 15"}, {"key": "Ctrl+T, 3", "line": "sleep 30"}, {"key": "Ctrl+T, 4", "line": "sleep 45"}, {"key": "Ctrl+T, 6", "line": "sleep 60"}, {"key": "Ctrl+T, 9", "line": "sleep 90"}, {"key": "Ctrl+T, F", "line": "sleep-end-track"}, {"key": "Ctrl+T, C", "line": "sleep-end-chapter"}, {"key": "Ctrl+T, 0", "line": "sleep-off"}, {"key": "B", "line": "bookmark-add"}, {"key": "Shift+B", "line": "bookmark-next"}, {"key": "Alt+B", "line": "bookmark-prev"}, {"key": "Shift+L", "line": "ab-loop"}, {"key": "R", "line": "repeat cycle"}, {"key": "Shift+R", "line": "shuffle"}, {"key": "Ctrl+O", "line": "open-files"}, {"key": "Ctrl+Shift+O", "line": "open-folder"}, {"key": "Ctrl+U", "line": "open-url"}, {"key": "Ctrl+S", "line": "playlist-save"}, {"key": "Ctrl+L", "line": "playlist-load"}, {"key": "Del", "line": "playlist-remove"}, {"key": "Ctrl+Shift+Del", "line": "playlist-clear"}, {"key": "Ctrl+E", "line": "reveal-in-folder"}, {"key": "Ctrl+Shift+C", "line": "copy-timestamp"}, {"key": "Ctrl+Q", "line": "quit"}, {"key": "Ctrl+K", "line": "palette"}, {"key": "Ctrl+Shift+P", "line": "palette"}, {"key": "F1", "line": "help-keys"}, {"key": "F", "line": "fullscreen"}, {"key": "F11", "line": "fullscreen"}, {"key": "Esc", "line": "fullscreen-exit"}, {"key": "F8", "line": "mini-toggle"}, {"key": "F9", "line": "sidebar-toggle"}, {"key": "F10", "line": "menubar-toggle"}, {"key": "Ctrl+Shift+T", "line": "on-top-toggle"}, {"key": "Ctrl+,", "line": "preferences"}, {"key": "Ctrl+Shift+K", "line": "keymap-editor"}, {"key": "Ctrl+Alt+T", "line": "theme-cycle"}, {"key": "Ctrl+=", "line": "ui-zoom +0.1"}, {"key": "Ctrl+-", "line": "ui-zoom -0.1"}, {"key": "Ctrl+0", "line": "ui-zoom 1"}, {"key": "F5", "line": "config-reload"}, {"key": "I", "line": "info"}, {"key": "Ctrl+P", "line": "snapshot"}, {"key": "V", "line": "sub-cycle"}, {"key": "Shift+A", "line": "audio-cycle"}, {"key": "Z", "line": "sub-delay -100"}, {"key": "X", "line": "sub-delay +100"}, {"key": "Ctrl+Z", "line": "audio-delay -50"}, {"key": "Ctrl+X", "line": "audio-delay +50"}, {"key": "A", "line": "aspect-cycle"}, {"key": "Ctrl+Alt+N", "line": "speed 0.75; volume 50; sleep 20; osd \"Modo noite\""}, {"key": "Ctrl+Alt+F", "line": "speed 1.5; osd \"Modo foco\""}], "themes": {"Grafite": {"bg": "#101113", "surface": "#16171a", "surface2": "#1e1f23", "elevated": "#24262b", "border": "#2b2d33", "text": "#ece8e1", "muted": "#8f8a83", "accent": "#d9a85b", "on_accent": "#1a140b", "dark": true}, "Meia-noite": {"bg": "#0a0f1d", "surface": "#0f1628", "surface2": "#151e35", "elevated": "#1b2642", "border": "#24304d", "text": "#e6ecff", "muted": "#8592b5", "accent": "#7cc4ff", "on_accent": "#06121f", "dark": true}, "Marfim": {"bg": "#f4efe6", "surface": "#fbf8f2", "surface2": "#efe8dc", "elevated": "#ffffff", "border": "#ddd4c3", "text": "#26221c", "muted": "#7d7467", "accent": "#9b5c2e", "on_accent": "#ffffff", "dark": false}, "Sépia": {"bg": "#241c15", "surface": "#2c231a", "surface2": "#352a20", "elevated": "#3e3126", "border": "#4a3b2e", "text": "#f2e5cf", "muted": "#b39d80", "accent": "#e9a35c", "on_accent": "#24180c", "dark": true}, "OLED": {"bg": "#000000", "surface": "#060606", "surface2": "#0e0e0e", "elevated": "#161616", "border": "#202020", "text": "#f3f3f3", "muted": "#8a8a8a", "accent": "#5eead4", "on_accent": "#00201b", "dark": true}}, "settings": {"engine": "auto", "default_speed": 0.5, "speed_step": 0.05, "speed_presets": [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0], "remember_speed_per_file": false, "volume": 80, "volume_step": 5, "muted": false, "skip_back": 10, "skip_forward": 30, "skip_small": 5, "resume": true, "repeat": "off", "shuffle": false, "sleep_presets": [5, 10, 15, 20, 30, 45, 60, 90, 120], "sleep_fade": true, "sleep_fade_seconds": 30, "sleep_last_minutes": 30, "sleep_counts_while_paused": false, "theme": "Grafite", "accent": "", "ui_scale": 1.0, "font_family": "", "display_font": "", "show_menubar": true, "sidebar_visible": true, "osd": true, "osd_ms": 1300, "always_on_top": false, "tray": true, "close_to_tray": false, "single_instance": true, "plugins_enabled": true}};/*RD-DATA:END*/</script>
+<script>
+{
+const RD = window.RD || {commands:[],keymap:[],themes:{},version:"2.0.0"};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ms => { let s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(s).padStart(2, '0'); };
+const fsp = v => { let t = (Math.round(v * 100) / 100).toString(); if (!t.includes('.')) t += '.0'; return t.replace('.', ',') + '×'; };
+
+/* ── capa: arcos ── */
+$('#arcs').innerHTML = Array.from({length: 13}, (_, i) => { const r = 22 + i * 7.5;
+  return `<path d="M${120 - r * Math.cos(.35)} ${141 - r * Math.sin(.35)} A${r} ${r} 0 0 1 ${120 + r * Math.cos(.35)} ${141 - r * Math.sin(.35)}" opacity="${(1 - i / 15).toFixed(2)}"/>`; }).join('');
+
+/* ── estado do player ── */
+const S = { dur: 546000, pos: 0, playing: false, speed: 0.5, def: 0.5, vol: 80, muted: false, rep: 'off', shuf: false,
+  sleep: null, sleepLeft: 0, ab: [null, null], marks: [], tab: 'c' };
+const CH = [[0, 'Abertura'], [120000, 'A mata'], [240000, 'O canto'], [360000, 'Coda']];
+const QUEUE = ['Ecos da Mata', 'Faixa de exemplo', 'Sinal'];
+const chapAt = ms => { let i = 0; CH.forEach((c, k) => { if (c[0] <= ms + 50) i = k; }); return i; };
+const chapEnd = i => i + 1 < CH.length ? CH[i + 1][0] : S.dur;
+
+let osdT;
+function osd(t) { const o = $('#osd'); o.textContent = t; o.classList.add('show'); clearTimeout(osdT); osdT = setTimeout(() => o.classList.remove('show'), 1500); }
+
+/* ── barra segmentada ── */
+const seek = $('#seek');
+function buildSeek() {
+  seek.querySelectorAll('.sg,.hd,.ab,.bm').forEach(n => n.remove());
+  const b = [...CH.map(c => c[0]), S.dur];
+  for (let i = 0; i < CH.length; i++) { const sg = document.createElement('div'); sg.className = 'sg'; sg.dataset.a = b[i]; sg.dataset.b = b[i + 1];
+    sg.style.left = `calc(${b[i] / S.dur * 100}% + ${i ? 2 : 0}px)`; sg.style.width = `calc(${(b[i + 1] - b[i]) / S.dur * 100}% - ${i ? 4 : 2}px)`;
+    sg.innerHTML = '<b></b>'; seek.appendChild(sg); }
+  if (S.ab[0] != null) { const a = document.createElement('div'); a.className = 'ab'; const e = S.ab[1] ?? S.ab[0] + 2000;
+    a.style.left = S.ab[0] / S.dur * 100 + '%'; a.style.width = Math.max(.4, (e - S.ab[0]) / S.dur * 100) + '%'; seek.prepend(a); }
+  S.marks.forEach(m => { const d = document.createElement('div'); d.className = 'bm'; d.style.left = m / S.dur * 100 + '%'; seek.appendChild(d); });
+  const hd = document.createElement('div'); hd.className = 'hd'; seek.appendChild(hd);
+}
+function render() {
+  seek.querySelectorAll('.sg').forEach(sg => { const a = +sg.dataset.a, b = +sg.dataset.b;
+    sg.firstChild.style.width = Math.min(100, Math.max(0, (S.pos - a) / (b - a) * 100)) + '%'; });
+  const hd = seek.querySelector('.hd'); if (hd) hd.style.left = S.pos / S.dur * 100 + '%';
+  $('#t0').textContent = fmt(S.pos);
+  const i = chapAt(S.pos); $('#chap').textContent = `Capítulo ${i + 1} de ${CH.length} · ${CH[i][1]}`;
+  $('#bplay').innerHTML = `<svg><use href="#i-${S.playing ? 'pause' : 'play'}"/></svg>`;
+  $('#pspeed span').textContent = fsp(S.speed); $('#pspeed').classList.toggle('on', Math.abs(S.speed - 1) > 1e-6);
+  const sl = $('#psleep'); sl.classList.toggle('on', !!S.sleep);
+  sl.querySelector('span').textContent = !S.sleep ? 'Timer' : S.sleep === 'time' ? fmt(S.sleepLeft * 1000) : 'Capítulo · ' + fmt((chapEnd(i) - S.pos) / S.speed);
+  $('#bshuf').classList.toggle('act', S.shuf); $('#brep').classList.toggle('act', S.rep !== 'off');
+  $('#vol').value = S.vol;
+  if (S.tab === 'c') $$('#sidelist li').forEach((li, k) => li.classList.toggle('on', k === i));
+}
+function side() {
+  const L = $('#sidelist'); $$('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === S.tab));
+  $('#bmtab').textContent = S.marks.length ? `Marcadores ${S.marks.length}` : 'Marcadores';
+  const rows = S.tab === 'q' ? QUEUE.map((t, k) => [k ? k + 1 : '▸', t, '', -1])
+    : S.tab === 'c' ? CH.map((c, k) => [k + 1, c[1], fmt(c[0]), c[0]])
+    : S.marks.length ? S.marks.map(m => ['•', 'Marcador', fmt(m), m]) : [['', 'Pressione B para marcar', '', -1]];
+  L.innerHTML = rows.map(r => `<li data-ms="${r[3]}"${S.tab === 'q' && r[0] === '▸' ? ' class="on"' : ''}><i>${esc(r[0])}</i>${esc(r[1])}<em>${esc(r[2])}</em></li>`).join('');
+  render();
+}
+$$('.seg button').forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.tab; side(); }));
+$('#sidelist').addEventListener('click', e => { const li = e.target.closest('li'); if (li && +li.dataset.ms >= 0) { S.pos = +li.dataset.ms; render(); } });
+
+const posFrom = e => { const r = seek.getBoundingClientRect(); return Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * S.dur); };
+let drag = false;
+seek.addEventListener('pointerdown', e => { drag = true; seek.setPointerCapture(e.pointerId); S.pos = posFrom(e); render(); });
+seek.addEventListener('pointermove', e => { const ms = posFrom(e), t = $('#tip'); t.style.display = 'block'; t.style.left = (ms / S.dur * 100) + '%';
+  t.textContent = fmt(ms) + ' · ' + CH[chapAt(ms)][1]; if (drag) { S.pos = ms; render(); } });
+seek.addEventListener('pointerup', () => { drag = false; });
+seek.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; });
+
+/* ── popovers ── */
+function pop(id) { $$('.pop').forEach(p => p.id !== id && p.classList.remove('open')); const p = $('#' + id); p.classList.toggle('open'); if (p.classList.contains('open')) fill(id); }
+function fill(id) {
+  const p = $('#' + id);
+  if (id === 'popspeed') {
+    p.innerHTML = `<h4>VELOCIDADE</h4><div class="big">${fsp(S.speed)}</div><input type="range" min="25" max="400" step="5" value="${Math.round(S.speed * 100)}" aria-label="Velocidade">
+    <div class="chips">${[.5, .75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3].map(v => `<button data-l="speed ${v}" class="${Math.abs(v - S.speed) < 1e-6 ? 'on' : ''}">${fsp(v)}</button>`).join('')}</div>
+    <div class="chips"><button data-l="speed-reset">Padrão 0,5×</button></div>`;
+    p.querySelector('input').addEventListener('input', e => { run('speed ' + e.target.value / 100, true); p.querySelector('.big').textContent = fsp(S.speed); });
+  } else {
+    p.innerHTML = `<h4>TIMER DE SUSPENSÃO</h4><div class="big">${S.sleep ? 'Pausa em ' + $('#psleep span').textContent : 'Desligado'}</div>
+    <div class="chips">${[['10 s · demo', 'sleep 0.1667'], ['5 min', 'sleep 5'], ['15 min', 'sleep 15'], ['30 min', 'sleep 30'], ['1 h', 'sleep 60'], ['Fim do capítulo', 'sleep-end-chapter']]
+      .map(([t, l]) => `<button data-l="${l}">${t}</button>`).join('')}${S.sleep ? '<button data-l="sleep-extend 5">+5 min</button><button data-l="sleep-off">Desligar</button>' : ''}</div>`;
+  }
+  p.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => { run(b.dataset.l); p.classList.remove('open'); }));
+}
+$('#pspeed').addEventListener('click', () => pop('popspeed'));
+$('#psleep').addEventListener('click', () => pop('popsleep'));
+
+/* ── a mesma linguagem de comandos do app ── */
+function split(line) { const out = []; let buf = '', q = null;
+  for (const ch of line) { if (q) { buf += ch; if (ch === q) q = null; } else if (ch === '"' || ch === "'") { q = ch; buf += ch; } else if (ch === ';') { out.push(buf.trim()); buf = ''; } else buf += ch; }
+  out.push(buf.trim()); return out.filter(Boolean); }
+function toks(part) { const out = []; part.replace(/"([^"]*)"|'([^']*)'|(\S+)/g, (_, a, b, c) => out.push(a ?? b ?? c)); return out; }
+function ptime(t) { t = t.replace(',', '.'); if (t.endsWith('%')) return [parseFloat(t) / 100 * S.dur, false];
+  const rel = /^[+-]/.test(t), sg = t[0] === '-' ? -1 : 1; let s = 0; t.replace(/^[+-]/, '').split(':').forEach(p => s = s * 60 + parseFloat(p)); return [sg * s * 1000, rel]; }
+const clampS = v => Math.round(Math.min(4, Math.max(.25, v)) * 100) / 100;
+const setPos = ms => { S.pos = Math.min(S.dur - 300, Math.max(0, Math.round(ms))); };
+const speed = (v, q) => { S.speed = clampS(v); if (!q) osd('Velocidade  ' + fsp(S.speed)); };
+const sleepMin = m => { S.sleep = 'time'; S.sleepLeft = Math.round(m * 60); S.base = null; osd('Timer  ' + fmt(S.sleepLeft * 1000)); };
+const extra = {};
+const H = {
+  'play-pause': () => { S.playing = !S.playing; }, play: () => { S.playing = true; }, pause: () => { S.playing = false; }, stop: () => { S.playing = false; S.pos = 0; },
+  next: () => osd('Próxima faixa: ' + QUEUE[1]), prev: () => { setPos(0); },
+  seek: a => { setPos(S.pos + ptime(a[0])[0]); }, 'seek-to': a => { const [ms, r] = ptime(a[0]); setPos(r ? S.pos + ms : ms); },
+  'skip-back': () => setPos(S.pos - 10000), 'skip-forward': () => setPos(S.pos + 30000),
+  speed: a => speed(+a[0]), 'speed-add': a => speed(S.speed + +a[0]), 'speed-step': a => speed(S.speed + (+(a[0] ?? 1)) * .05),
+  'speed-mul': a => speed(S.speed * +a[0]), 'speed-reset': () => speed(S.def),
+  'speed-cycle': a => { const v = (a.length ? a : [.5, .75, 1, 1.25, 1.5, 2]).map(Number); speed(v.find(x => x > S.speed + 1e-6) ?? v[0]); },
+  volume: a => { S.vol = Math.max(0, Math.min(200, +a[0])); osd('Volume  ' + S.vol + '%'); },
+  'volume-step': a => H.volume([S.vol + (+(a[0] ?? 1)) * 5]), 'volume-add': a => H.volume([S.vol + +a[0]]),
+  mute: () => { S.muted = !S.muted; osd(S.muted ? 'Mudo' : 'Volume  ' + S.vol + '%'); },
+  'chapter-next': () => { const i = chapAt(S.pos); if (i + 1 < CH.length) setPos(CH[i + 1][0]); osd(CH[chapAt(S.pos)][1]); },
+  'chapter-prev': () => { const i = chapAt(S.pos); setPos(CH[S.pos - CH[i][0] > 3000 ? i : Math.max(0, i - 1)][0]); osd(CH[chapAt(S.pos)][1]); },
+  chapter: a => { setPos(CH[Math.max(0, Math.min(CH.length - 1, +a[0] - 1))][0]); },
+  sleep: a => sleepMin(+a[0]), 'sleep-extend': a => { if (S.sleep === 'time') { S.sleepLeft += (+(a[0] ?? 5)) * 60; osd('Timer  ' + fmt(S.sleepLeft * 1000)); } else sleepMin(+(a[0] ?? 5)); },
+  'sleep-end-chapter': () => { S.sleep = 'chapter'; osd('Timer  fim do capítulo'); }, 'sleep-end-track': () => { S.sleep = 'chapter'; osd('Timer  fim da faixa (aqui: capítulo)'); },
+  'sleep-off': () => { S.sleep = null; osd('Timer desligado'); }, 'sleep-toggle': () => S.sleep ? H['sleep-off']() : sleepMin(30),
+  'sleep-at': a => { const [h, m] = a[0].split(':').map(Number), d = new Date(), t = new Date(); t.setHours(h, m, 0, 0); if (t <= d) t.setDate(t.getDate() + 1); sleepMin((t - d) / 60000); },
+  'ab-loop': () => { if (S.ab[0] == null) { S.ab = [S.pos, null]; osd('A-B · ponto A'); } else if (S.ab[1] == null && S.pos > S.ab[0]) { S.ab[1] = S.pos; osd('A-B · repetindo'); } else { S.ab = [null, null]; osd('A-B · desligado'); } buildSeek(); },
+  'bookmark-add': () => { S.marks.push(S.pos); S.marks.sort((a, b) => a - b); buildSeek(); side(); osd('Marcador em ' + fmt(S.pos)); },
+  'bookmark-next': () => { const n = S.marks.find(m => m > S.pos + 1000) ?? S.marks[0]; if (n != null) setPos(n); },
+  'bookmark-prev': () => { const n = [...S.marks].reverse().find(m => m < S.pos - 2000) ?? S.marks.at(-1); if (n != null) setPos(n); },
+  repeat: a => { const o = ['off', 'all', 'one'], m = !a[0] || a[0] === 'cycle' ? o[(o.indexOf(S.rep) + 1) % 3] : a[0]; S.rep = m; osd({off: 'Repetição desligada', all: 'Repetir toda a fila', one: 'Repetir faixa atual'}[m]); },
+  shuffle: () => { S.shuf = !S.shuf; osd(S.shuf ? 'Aleatório ligado' : 'Aleatório desligado'); },
+  theme: a => applyTheme(a.join(' ')), 'theme-cycle': () => { const n = Object.keys(RD.themes); applyTheme(n[(n.indexOf(curTheme) + 1) % n.length]); },
+  accent: a => { const v = a[0] === 'reset' ? RD.themes[curTheme].accent : a[0]; $('#pl').style.setProperty('--p-acc', v); osd('Destaque ' + v); },
+  osd: a => osd(a.join(' ')), info: () => osd(`Ecos da Mata · ${fmt(S.pos)} / ${fmt(S.dur)} · ${fsp(S.speed)}`),
+  palette: () => $('#cmd').focus(), 'help-keys': () => location.hash = 'comandos',
+  bind: a => { const k = norm(a[0]); extra[k] = a.slice(1).join(' '); osd(`${a[0]}  →  ${extra[k]}`); },
+  unbind: a => { const k = norm(a[0]); extra[k] = ''; osd(a[0] + ' liberada'); },
+  goto: a => H['seek-to'](a), 'fullscreen-exit': () => {}, tesouro: () => { $('#treasure').classList.add('open'); $('#autoria').scrollIntoView(); osd('✦ você achou'); },
+};
+function run(line, quiet) {
+  for (const part of split(line)) { const [id, ...a] = toks(part);
+    if (H[id]) { try { H[id](a); } catch { osd('Argumento inválido: ' + part); } }
+    else if (RD.commands.some(c => c.id === id)) osd(`${id}: disponível no aplicativo`);
+    else osd('Comando desconhecido: ' + id); }
+  if (S.ab[1] != null && S.pos >= S.ab[1]) S.pos = S.ab[0];
+  if (!quiet) $('#last').textContent = line;
+  render();
+}
+$$('[data-c]').forEach(b => b.addEventListener('click', () => run(b.dataset.c)));
+$('#vol').addEventListener('input', e => run('volume ' + e.target.value, true));
+$('#cmdf').addEventListener('submit', e => { e.preventDefault(); const v = $('#cmd').value.trim(); if (!v) return;
+  if (v.toLowerCase() === 'tesouro') run('tesouro'); else run(v); $('#cmd').value = ''; });
+
+/* ── o relógio do player ── */
+setInterval(() => {
+  if (S.playing) { S.pos += 250 * S.speed; if (S.ab[1] != null && S.pos >= S.ab[1]) S.pos = S.ab[0];
+    if (S.pos >= S.dur) { S.pos = S.rep === 'off' ? S.dur : 0; if (S.rep === 'off') S.playing = false; } }
+  if (S.sleep && S.playing) { const i = chapAt(S.pos);
+    const left = S.sleep === 'time' ? (S.sleepLeft -= .25) : (chapEnd(i) - S.pos) / 1000 / S.speed;
+    if (left <= 5 && S.base == null) S.base = S.vol;
+    if (S.base != null) S.vol = Math.round(S.base * Math.max(0, left) / 5);
+    if (left <= 0) { S.playing = false; S.sleep = null; if (S.base != null) S.vol = S.base; S.base = null; osd('Boa noite · pausado às ' + new Date().toTimeString().slice(0, 5)); } }
+  render();
+}, 250);
+
+/* ── temas ── */
+let curTheme = 'Grafite';
+function applyTheme(name) { const n = Object.keys(RD.themes).find(k => k.toLowerCase() === String(name).trim().toLowerCase()); if (!n) return osd('Temas: ' + Object.keys(RD.themes).join(', '));
+  curTheme = n; const t = RD.themes[n], st = $('#pl').style;
+  [['bg', 'bg'], ['sf', 'surface'], ['s2', 'surface2'], ['el', 'elevated'], ['ln', 'border'], ['ink', 'text'], ['mu', 'muted'], ['acc', 'accent'], ['on', 'on_accent']].forEach(([v, k]) => st.setProperty('--p-' + v, t[k]));
+  $('#acc').value = t.accent; $$('.th').forEach(b => b.classList.toggle('on', b.dataset.t === n)); osd('Tema  ' + n); }
+$('#themes').innerHTML = Object.entries(RD.themes).map(([n, t]) => `<button class="th${n === 'Grafite' ? ' on' : ''}" data-t="${esc(n)}"><div class="sw">${['bg', 'surface2', 'text', 'accent'].map(k => `<i style="background:${esc(t[k])}"></i>`).join('')}</div><b>${esc(n)}</b><div class="sm mu">${t.dark ? 'escuro' : 'claro'} · destaque ${esc(t.accent)}</div></button>`).join('');
+$$('.th').forEach(b => b.addEventListener('click', () => { run(`theme "${b.dataset.t}"`); $('#player').scrollIntoView(); }));
+$('#acc').addEventListener('input', e => run('accent ' + e.target.value, true));
+
+/* ── teclado: o mesmo keymap do app ── */
+const MOD = ['Ctrl', 'Alt', 'Shift', 'Meta'];
+function norm(k) { return k.split(',').map(p => p.trim()).filter(Boolean).map(p => { const parts = p === '+' ? ['+'] : p.split('+').filter((x, i, a) => x || i === a.length - 1);
+  const key = parts.pop() || '+'; return MOD.filter(m => parts.includes(m)).concat(key.length === 1 ? key.toUpperCase() : key).join('+'); }).join(', '); }
+const KM = {}; RD.keymap.forEach(b => KM[norm(b.key)] = b.line);
+const NAMES = {' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', PageUp: 'PgUp', PageDown: 'PgDown', Escape: 'Esc', Delete: 'Del'};
+function evKey(e) { let k = NAMES[e.key] || e.key; if (['Control', 'Shift', 'Alt', 'Meta'].includes(k)) return null;
+  const sym = k.length === 1 && !/[a-z0-9]/i.test(k);
+  const mods = []; if (e.ctrlKey) mods.push('Ctrl'); if (e.altKey) mods.push('Alt'); if (e.shiftKey && !sym) mods.push('Shift'); if (e.metaKey) mods.push('Meta');
+  if (e.altKey && /^Digit\d$/.test(e.code)) k = e.code.slice(5);
+  return mods.concat(k.length === 1 ? k.toUpperCase() : k).join('+'); }
+let pending = null, pendT;
+document.addEventListener('keydown', e => {
+  const tg = e.target; if (tg && tg.closest && tg.closest('input,textarea')) { if (e.key === 'Escape') tg.blur(); return; }
+  const k = evKey(e); if (!k) return;
+  const combo = pending ? pending + ', ' + k : k; pending = null; clearTimeout(pendT);
+  const binds = {...KM}; Object.entries(extra).forEach(([kk, v]) => { if (v) binds[kk] = v; else delete binds[kk]; });
+  if (binds[combo] != null) { e.preventDefault(); run(binds[combo]); $('#last').textContent = combo + '  →  ' + binds[combo]; hit(binds[combo]); return; }
+  if (Object.keys(binds).some(b => b.startsWith(combo + ', '))) { e.preventDefault(); pending = combo; $('#last').textContent = combo + ', …'; pendT = setTimeout(() => pending = null, 1500); }
+});
+document.addEventListener('click', e => { if (!(e.target.closest && e.target.closest('.pop,.pill'))) $$('.pop').forEach(p => p.classList.remove('open')); });
+
+/* ── tabela de comandos ── */
+const keysFor = id => RD.keymap.filter(b => b.line === id || b.line.startsWith(id + ' ')).map(b => b.key);
+function table(q) { q = (q || '').toLowerCase();
+  const rows = RD.commands.filter(c => !q || [c.id, c.title, c.category, c.doc, keysFor(c.id).join(' ')].join(' ').toLowerCase().includes(q));
+  $('#ctab').innerHTML = rows.map(c => `<tr data-id="${esc(c.id)}"><td><code>${esc((c.id + ' ' + c.args).trim())}</code></td><td>${esc(c.title)}${c.doc ? ' <span class="cat">— ' + esc(c.doc) + '</span>' : ''}<div class="cat">${esc(c.category)}</div></td><td>${keysFor(c.id).map(k => `<span class="kbd">${esc(k)}</span>`).join(' ')}</td></tr>`).join('');
+  $('#qn').textContent = `${rows.length} de ${RD.commands.length} comandos · ${RD.keymap.length} atalhos padrão`; }
+function hit(line) { const id = toks(split(line)[0] || '')[0]; $$('#ctab tr').forEach(r => r.classList.toggle('hit', r.dataset.id === id)); }
+$('#q').addEventListener('input', e => table(e.target.value));
+$('#stats').innerHTML = [[RD.commands.length, 'comandos'], [RD.keymap.length, 'atalhos padrão'], [Object.keys(RD.themes).length, 'temas de fábrica'], ['∞', 'atalhos seus']]
+  .map(([n, l]) => `<div>${n}<small>${l}</small></div>`).join('');
+
+/* ── linha do tempo ── */
+const A = [
+ ['15 nov 2026', 'Briefing de fundação', 'Um reprodutor que aceite os formatos dos melhores, com MP3, MP4 e M4B obrigatórios.',
+  `<div class="brief"><h4>OBJETIVO</h4>Desenvolver um reprodutor de mídia para desktop.<h4>FORMATOS</h4><ol><li>Suportar o conjunto de formatos de áudio e vídeo que os principais reprodutores do mercado oferecem.</li><li><b>Obrigatório:</b> MP3, MP4 e M4B (audiolivro).</li></ol><h4>RECURSOS</h4><ol><li>Conjunto amplo de recursos de reprodução.</li><li><b>Obrigatório:</b> gerenciador de velocidade com <b>0,5× como valor padrão</b>.</li><li><b>Obrigatório:</b> timer de suspensão.</li></ol></div>`],
+ ['15 nov', 'Sondagem dos motores', 'O DirectShow do Qt falhou com AAC e H.264; o Media Foundation tocou tudo a 0,5×.',
+  `<p>Antes de escrever a interface, os motores foram testados com arquivos reais. O backend padrão do Qt (DirectShow) não decodificou M4A, M4B nem MP4. O Media Foundation, forçado por <code>QT_MULTIMEDIA_PREFERRED_PLUGINS</code>, tocou M4B, M4A, WAV e vídeo MP4 com a velocidade aplicada.</p><p>Decisão: <b>motor duplo</b>. O libVLC entra quando o VLC está instalado e cobre praticamente todos os formatos; o Media Foundation funciona sem instalar nada.</p>`],
+ ['15 nov', 'Versão 1.0', 'Velocidade 0,5×, timer, capítulos M4B, retomada e playlist.',
+  `<ul><li>Leitor próprio de capítulos MP4 (Nero <code>chpl</code> e trilha QuickTime), sem dependências.</li><li>Retomada de posição, marcadores, A-B, fila com ordem natural e M3U/PLS.</li><li>Teste automatizado: o M4B avançou 0,5 s por segundo real e o timer pausou na hora.</li></ul>`],
+];
+const B = [
+ ['10 dez 2026', 'Briefing da virada', 'Visual elegante, poder total a quem usa e atalhos infinitos. A íntegra profissional está aqui.',
+  `<div class="brief"><h4>PAPEL</h4>Atuar como designer de produto e engenheiro de software sênior, com autonomia de ponta a ponta, sobre o ReproDoctor existente.
+  <h4>DIAGNÓSTICO</h4>A interface atual está aquém do esperado: revisão visual completa, com linguagem estética <b>elegante</b>.
+  <h4>PRINCÍPIOS DO PRODUTO</h4><ol><li><b>Poder total e absoluto para quem usa.</b></li><li><b>O máximo de funcionalidades entregues a quem usa.</b></li><li>Simplicidade, elegância, segurança, autonomia, vitalidade e personalização, evidentes no código, na interface e na documentação.</li></ol>
+  <h4>REQUISITOS</h4><ol><li><b>Atualização integral</b> do programa à luz desses princípios, e não só da camada visual.</li><li><b>Atalhos ilimitados e configuráveis:</b> um conjunto padrão abrangente e um número virtualmente infinito de atalhos próprios.</li><li><b>Extensibilidade:</b> arquitetura fácil de modificar e altamente personalizável.</li><li><b>Excelência de ponta a ponta:</b> inteligência e elegância como DNA, do código ao visual.</li><li><b>Referências:</b> o mais excepcional, não necessariamente o mais recente. Pista: <i>“às vezes o verdadeiro tesouro está escondido à vista de todos.”</i></li></ol>
+  <h4>PUBLICAÇÃO E IDENTIDADE</h4><ol><li>Publicar no GitHub, na conta cooperativa <b>brazilianfoods</b>, compartilhada por vários agentes; criar um repositório com tudo o que fizer sentido.</li><li>Adotar uma <b>identidade própria</b>, usada onde for apropriado e como assinatura de autoria da aplicação.</li><li>Registrar-se no espaço comum de identificação da conta (um "deixe sua marca"). Se não houver um, criá-lo e deixá-lo identificado para os próximos.</li></ol>
+  <h4>DOCUMENTAÇÃO E DEMONSTRAÇÃO</h4><ol><li>Documentar tudo.</li><li>Criar uma <b>página HTML interativa</b> que apresente a aplicação inteira, com uma <b>linha do tempo</b> que inclua este briefing reescrito sem perder nenhum requisito.</li><li>Surpreender.</li></ol></div>`],
+ ['10 dez', 'Tudo é um comando', '87 comandos num registro único; menus, teclas, paleta, bandeja e plugins passam por ele.',
+  `<p>A linguagem aceita argumentos, aspas, <code>;</code> para encadear e tempos como <code>1:30</code>, <code>50%</code> e <code>+10</code>. Ela também aceita comandos que mudam o próprio programa: <code>bind</code>, <code>unbind</code>, <code>set</code>, <code>toggle</code>, <code>config-reload</code>.</p>`],
+ ['10 dez', 'O tesouro à vista de todos', 'O keymap.conf: um arquivo de texto que reprograma o player.',
+  `<p>Inspirado no <code>input.conf</code> do mpv: <b>103 atalhos padrão</b>, acordes de até quatro teclas (<kbd>Ctrl+T, 3</kbd>), macros e um editor visual com gravação de teclas e detecção de conflitos. O tesouro estava à vista: um arquivo que qualquer pessoa abre no Bloco de Notas.</p>`],
+ ['10 dez', 'Um visual com DNA', 'Temas como dados, ícones vetoriais desenhados em código e títulos em Georgia.',
+  `<ul><li>Cinco temas (Grafite, Meia-noite, Marfim, Sépia, OLED), temas do usuário em JSON com herança e <code>user.qss</code>.</li><li>Ícones próprios na grade 24×24, no espírito do Feather, que se tingem com o tema.</li><li>Georgia, de Matthew Carter (1993): o excepcional que está em todo Windows.</li><li>Palco com capa e fundo atmosférico, barra segmentada por capítulos, cápsulas com painéis e OSD visível sobre vídeo.</li></ul>`],
+ ['10 dez', 'Poder total, de verdade', 'Paleta Ctrl+K, plugins Python, preferências, bandeja, modo mini e instância única.',
+  `<ul><li>Plugins com <code>setup(api)</code>: registram comandos e ouvem eventos (<code>sleep-fired</code>, <code>track-changed</code>…).</li><li>Modo portátil com <code>portable.txt</code>; qualquer chave do <code>settings.json</code> se altera com <code>set</code>.</li><li>Timer ampliado: <code>sleep-at 23:30</code>, fade configurável e contagem opcional com a reprodução pausada.</li></ul>`],
+ ['10 dez', 'Testes de ponta a ponta', 'No motor VLC: comandos, teclas reais, temas, plugins e o timer com fade.',
+  `<ul><li>Velocidades: 1,25 → <code>speed-step -1</code> → 1,2 → <code>speed-mul 2</code> → 2,4 → <code>speed-cycle</code> → 0,5.</li><li>Teclas de verdade: <kbd>]</kbd> levou de 0,5× a 0,55× e <kbd>5</kbd> saltou para 50%.</li><li>M4B com 4 capítulos: <code>seek-to 2:05</code> caiu no capítulo 2.</li><li>Plugins de exemplo carregados; o timer disparou e o plugin voltou 30 s.</li><li>Um comando inexistente foi relatado com calma, sem derrubar nada.</li></ul>`],
+ ['10 dez', 'Documentação e esta página', 'README, manual, referência gerada do código, personalização, arquitetura e briefing.',
+  `<p>A referência de comandos é extraída do código por <code>tools/gen_docs.py</code>, e esta página lê os mesmos dados. A documentação não tem como mentir.</p>`],
+ ['10 dez', 'Identidade e mural', 'Faber assina o projeto e abre o MURAL.md para os próximos agentes.',
+  `<p>Como nenhum espaço de registro existia, foi criado o <code>MURAL.md</code>: uma tabela em que cada agente ou pessoa acrescenta sua linha, sem editar as dos outros.</p>`],
+ ['10 dez', 'Publicação no GitHub', 'Repositório preparado; o envio depende do acesso à conta indicada.',
+  `<p id="ghstatus">O repositório está pronto para envio. A conta indicada (<b>BrazilianFood</b>) existe, mas este computador só tem credenciais de outra conta. O envio acontece assim que o acesso for confirmado.</p>`],
+];
+const sideHtml = (label, title, list, start) => `<div class="side-head"><span>${label}</span><h3>${title}</h3></div><ol class="tracks">${list.map((t, k) =>
+  `<li><details${start + k === 4 ? ' open' : ''}><summary><span class="n">${start + k}</span><div><h3>${t[1]}</h3><p>${t[2]}</p></div><time>${t[0]}</time></summary><div class="body">${t[3]}</div></details></li>`).join('')}</ol>`;
+$('#sides').innerHTML = sideHtml('LADO A', 'Fundação', A, 1) + sideHtml('LADO B', 'Tudo é um comando', B, A.length + 1);
+
+/* ── galeria ── */
+const G = [['player-grafite', 'Tema Grafite: palco com capa, capítulos na lateral e barra segmentada'], ['tema-marfim', 'Tema Marfim, o claro'], ['tema-meia-noite', 'Meia-noite'], ['tema-sepia', 'Sépia'], ['tema-oled', 'OLED'],
+  ['paleta', 'Paleta de comandos (Ctrl+K) com busca aproximada'], ['editor-atalhos', 'Editor de atalhos: grava teclas e detecta conflitos'], ['painel-velocidade', 'Painel de velocidade'], ['painel-timer', 'Painel do timer de suspensão'], ['modo-mini', 'Modo mini (F8)']];
+$('#gal').innerHTML = G.map(([f, c]) => `<figure><img src="img/${f}.png" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+const gal = $('#gal'); const step = d => gal.scrollBy({left: d * gal.clientWidth * .9, behavior: 'smooth'});
+$('#gp').addEventListener('click', () => step(-1)); $('#gn').addEventListener('click', () => step(1));
+gal.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopPropagation(); } });
+
+/* ── copiar ── */
+$$('[data-copy]').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#' + b.dataset.copy).textContent); b.textContent = 'Copiado'; } catch { b.textContent = 'Selecione e copie'; } setTimeout(() => b.textContent = 'Copiar', 1600); }));
+
+$('#ver').textContent = 'versão ' + RD.version;
+table(''); buildSeek(); side(); render();
+}
+</script>
+</body>
+</html>
