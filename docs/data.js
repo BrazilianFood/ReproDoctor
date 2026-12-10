@@ -1,273 +1,378 @@
 // Gerado por tools/gen_docs.py — não edite à mão.
 window.RD = {
- "version": "2.0.0",
+ "version": "2.1.0",
  "author": "Faber · Claude Opus 5.5",
  "commands": [
+  {
+   "id": "radius",
+   "title": "Arredondamento",
+   "category": "Aparência",
+   "args": "<0-28|reset>",
+   "doc": "Arredondamento dos cantos em px, para qualquer tema; reset volta ao do tema."
+  },
+  {
+   "id": "glow",
+   "title": "Brilho da cor no palco",
+   "category": "Aparência",
+   "args": "<0-120>",
+   "doc": "Intensidade do brilho da cor de destaque no palco (0 desliga)."
+  },
+  {
+   "id": "density",
+   "title": "Densidade",
+   "category": "Aparência",
+   "args": "<compact|normal|comfortable>",
+   "doc": "Espaçamento das listas e botões: compact, normal ou comfortable."
+  },
+  {
+   "id": "backdrop-blur",
+   "title": "Desfoque do fundo",
+   "category": "Aparência",
+   "args": "<0-100>",
+   "doc": "Quanto desfocar a capa ou o papel de parede no fundo do palco (0 = nítido)."
+  },
+  {
+   "id": "title-scale",
+   "title": "Escala dos títulos",
+   "category": "Aparência",
+   "args": "<0.6-2>",
+   "doc": "Tamanho dos títulos em serifa, relativo ao padrão."
+  },
+  {
+   "id": "backdrop",
+   "title": "Fundo do palco",
+   "category": "Aparência",
+   "args": "<cover|gradient|image|none>",
+   "doc": "cover = capa desfocada; gradient = brilho da cor; image = papel de parede; none = liso."
+  },
+  {
+   "id": "theme-import",
+   "title": "Importar tema público",
+   "category": "Aparência",
+   "args": "[arquivo]",
+   "doc": "Converte temas do VS Code (.json), base16/base24 (.yaml) e Windows Terminal (.json) em temas ReproDoctor."
+  },
+  {
+   "id": "backdrop-opacity",
+   "title": "Opacidade do fundo",
+   "category": "Aparência",
+   "args": "<0-1>",
+   "doc": "Opacidade da imagem de fundo do palco (0 = invisível, 1 = plena)."
+  },
+  {
+   "id": "wallpaper",
+   "title": "Papel de parede",
+   "category": "Aparência",
+   "args": "[imagem|none]",
+   "doc": "Define a imagem de fundo do palco e liga o modo image."
+  },
+  {
+   "id": "appearance-reset",
+   "title": "Restaurar aparência",
+   "category": "Aparência",
+   "args": "",
+   "doc": "Volta todas as chaves de aparência avançada ao padrão de fábrica (mantém o tema)."
+  },
+  {
+   "id": "accent2",
+   "title": "Segunda cor (degradê)",
+   "category": "Aparência",
+   "args": "[#rrggbb|reset]",
+   "doc": "Pinta o botão play e a barra de progresso com um degradê entre as duas cores."
+  },
+  {
+   "id": "cover-size",
+   "title": "Tamanho máximo da capa",
+   "category": "Aparência",
+   "args": "<px>",
+   "doc": "Lado máximo da capa no palco, em pixels."
+  },
+  {
+   "id": "opacity",
+   "title": "Transparência da janela",
+   "category": "Aparência",
+   "args": "<0.3-1>",
+   "doc": "Transparência da janela inteira (0,3 a 1)."
+  },
+  {
+   "id": "icon-stroke",
+   "title": "Traço dos ícones",
+   "category": "Aparência",
+   "args": "<1.0-3.0>",
+   "doc": "Espessura do traço dos ícones vetoriais (1,0 fino … 3,0 grosso)."
+  },
   {
    "id": "open-url",
    "title": "Abrir URL…",
    "category": "Arquivos",
    "args": "[url]",
-   "doc": ""
+   "doc": "Abre um endereço http/https/rtsp/mms; sem argumento, pergunta."
   },
   {
    "id": "open-files",
    "title": "Abrir arquivos…",
    "category": "Arquivos",
    "args": "",
-   "doc": ""
+   "doc": "Abre o seletor de arquivos e toca o primeiro escolhido."
   },
   {
    "id": "open",
    "title": "Abrir caminhos",
    "category": "Arquivos",
    "args": "<caminho> [...]",
-   "doc": ""
+   "doc": "Adiciona caminhos (arquivos, pastas, playlists ou URLs) e toca o primeiro."
   },
   {
    "id": "open-folder",
    "title": "Abrir pasta…",
    "category": "Arquivos",
    "args": "",
-   "doc": ""
+   "doc": "Abre uma pasta inteira (com subpastas) em ordem natural."
   },
   {
    "id": "enqueue",
    "title": "Adicionar à fila",
    "category": "Arquivos",
    "args": "<caminho> [...]",
-   "doc": ""
+   "doc": "Adiciona caminhos ao fim da fila sem interromper o que está tocando."
   },
   {
    "id": "copy-path",
    "title": "Copiar caminho",
    "category": "Arquivos",
    "args": "",
-   "doc": ""
+   "doc": "Copia o caminho do arquivo atual para a área de transferência."
   },
   {
    "id": "copy-timestamp",
    "title": "Copiar tempo atual",
    "category": "Arquivos",
    "args": "",
-   "doc": ""
+   "doc": "Copia o tempo atual (mm:ss) para a área de transferência."
   },
   {
    "id": "reveal-in-folder",
    "title": "Mostrar na pasta",
    "category": "Arquivos",
    "args": "",
-   "doc": ""
+   "doc": "Abre o Explorer com o arquivo atual selecionado."
   },
   {
    "id": "chapter-prev",
    "title": "Capítulo anterior",
    "category": "Capítulos",
    "args": "",
-   "doc": ""
+   "doc": "Volta ao início do capítulo; se já estiver no começo, vai ao anterior."
   },
   {
    "id": "chapter",
    "title": "Ir para capítulo",
    "category": "Capítulos",
    "args": "<n>",
-   "doc": ""
+   "doc": "Salta para o capítulo de número n (começa em 1)."
   },
   {
    "id": "chapter-next",
    "title": "Próximo capítulo",
    "category": "Capítulos",
    "args": "",
-   "doc": ""
+   "doc": "Pula para o início do próximo capítulo."
   },
   {
    "id": "shuffle",
    "title": "Aleatório",
    "category": "Fila",
    "args": "[on|off]",
-   "doc": ""
+   "doc": "Liga/desliga a ordem aleatória; aceita on ou off explicitamente."
   },
   {
    "id": "playlist-load",
    "title": "Carregar playlist…",
    "category": "Fila",
    "args": "[arquivo]",
-   "doc": ""
+   "doc": "Carrega M3U, M3U8 ou PLS e começa a tocar."
   },
   {
    "id": "playlist-clear",
    "title": "Limpar fila",
    "category": "Fila",
    "args": "",
-   "doc": ""
+   "doc": "Esvazia a fila e para a reprodução."
   },
   {
    "id": "playlist-sort",
    "title": "Ordenar fila",
    "category": "Fila",
    "args": "[natural|name|path|reverse|random]",
-   "doc": ""
+   "doc": "Ordena a fila: natural (Cap 2 antes de Cap 10), name, path, reverse ou random."
   },
   {
    "id": "playlist-remove",
    "title": "Remover selecionados",
    "category": "Fila",
    "args": "",
-   "doc": ""
+   "doc": "Remove os itens selecionados na fila."
   },
   {
    "id": "repeat",
    "title": "Repetir",
    "category": "Fila",
    "args": "[off|all|one|cycle]",
-   "doc": ""
+   "doc": "off = sem repetição · all = toda a fila · one = faixa atual · cycle = alterna."
   },
   {
    "id": "playlist-save",
    "title": "Salvar playlist…",
    "category": "Fila",
    "args": "[arquivo]",
-   "doc": ""
+   "doc": "Salva a fila em M3U8 (pergunta o arquivo se não informado)."
+  },
+  {
+   "id": "docs",
+   "title": "Abrir documentação",
+   "category": "Interface",
+   "args": "[index|manual|comandos|temas|aparencia|personalizacao|instalacao|arquitetura|filosofia]",
+   "doc": "Documentar é viver: abre o guia pedido (local ou no GitHub)."
   },
   {
    "id": "help-keys",
    "title": "Atalhos de teclado",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Lista todos os atalhos do seu keymap, agrupados por categoria."
   },
   {
    "id": "menubar-toggle",
    "title": "Barra de menus",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Mostra ou esconde a barra de menus."
   },
   {
    "id": "sidebar-toggle",
    "title": "Barra lateral",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Mostra ou esconde a barra lateral (Fila, Capítulos, Marcadores)."
   },
   {
    "id": "accent",
    "title": "Cor de destaque",
    "category": "Interface",
    "args": "<#rrggbb|reset>",
-   "doc": ""
+   "doc": "Troca a cor de destaque de qualquer tema; reset volta à cor do tema."
   },
   {
    "id": "keymap-editor",
    "title": "Editor de atalhos…",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Abre o editor visual de atalhos, com gravação de teclas e detecção de conflitos."
   },
   {
    "id": "ui-zoom",
    "title": "Escala da interface",
    "category": "Interface",
    "args": "<±delta|valor>",
-   "doc": ""
+   "doc": "Escala as fontes da interface: +0.1, -0.1 ou um valor absoluto (0,7 a 2)."
   },
   {
    "id": "info",
    "title": "Informações da mídia",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Mostra título, posição, velocidade e motor no OSD."
   },
   {
    "id": "mini-toggle",
    "title": "Modo mini",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Modo mini: só a barra de controles, numa janela estreita."
   },
   {
    "id": "osd",
    "title": "Mostrar mensagem",
    "category": "Interface",
    "args": "<texto>",
-   "doc": ""
+   "doc": "Mostra uma mensagem flutuante — útil para dar retorno em macros."
   },
   {
    "id": "palette",
    "title": "Paleta de comandos",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Abre a paleta de comandos: busque por nome ou digite um comando com argumentos."
   },
   {
    "id": "preferences",
    "title": "Preferências…",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Abre as preferências (reprodução, timer, aparência, sistema)."
   },
   {
    "id": "theme-cycle",
    "title": "Próximo tema",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Passa para o próximo tema da lista."
   },
   {
    "id": "fullscreen-exit",
    "title": "Sair da tela cheia / mini",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Sai da tela cheia ou do modo mini e devolve o teclado aos atalhos."
   },
   {
    "id": "on-top-toggle",
    "title": "Sempre no topo",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Mantém a janela acima das outras."
   },
   {
    "id": "about",
    "title": "Sobre",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Versão, motor em uso, contagem de comandos, atalhos e temas."
   },
   {
    "id": "fullscreen",
    "title": "Tela cheia",
    "category": "Interface",
    "args": "",
-   "doc": ""
+   "doc": "Alterna a tela cheia; os controles somem quando o mouse para sobre um vídeo."
   },
   {
    "id": "theme",
    "title": "Tema",
    "category": "Interface",
    "args": "<nome>",
-   "doc": ""
+   "doc": "Aplica um tema pelo nome (embutido, público ou seu). Use aspas se houver espaço."
   },
   {
    "id": "bookmark-add",
    "title": "Adicionar marcador",
    "category": "Marcadores",
    "args": "[rótulo]",
-   "doc": ""
+   "doc": "Marca a posição atual; sem rótulo, pergunta (sugere o nome do capítulo)."
   },
   {
    "id": "bookmark-prev",
    "title": "Marcador anterior",
    "category": "Marcadores",
    "args": "",
-   "doc": ""
+   "doc": "Salta para o marcador anterior deste arquivo."
   },
   {
    "id": "bookmark-next",
    "title": "Próximo marcador",
    "category": "Marcadores",
    "args": "",
-   "doc": ""
+   "doc": "Salta para o próximo marcador deste arquivo (volta ao primeiro no fim)."
   },
   {
    "id": "ab-loop",
@@ -281,21 +386,21 @@ window.RD = {
    "title": "Avançar (preferência)",
    "category": "Reprodução",
    "args": "",
-   "doc": ""
+   "doc": "Avança o número de segundos definido em skip_forward (padrão 30)."
   },
   {
    "id": "prev",
    "title": "Faixa anterior",
    "category": "Reprodução",
    "args": "",
-   "doc": ""
+   "doc": "Volta ao início da faixa; se já estiver nos primeiros 5 s, vai para a anterior."
   },
   {
    "id": "goto-time",
    "title": "Ir para o tempo…",
    "category": "Reprodução",
    "args": "",
-   "doc": ""
+   "doc": "Pergunta um tempo (hh:mm:ss, mm:ss, segundos ou %) e salta para ele."
   },
   {
    "id": "seek-to",
@@ -309,35 +414,35 @@ window.RD = {
    "title": "Parar",
    "category": "Reprodução",
    "args": "",
-   "doc": ""
+   "doc": "Para e volta ao início, guardando a posição para retomar depois."
   },
   {
    "id": "pause",
    "title": "Pausar",
    "category": "Reprodução",
    "args": "",
-   "doc": ""
+   "doc": "Pausa sem perder a posição."
   },
   {
    "id": "next",
    "title": "Próxima faixa",
    "category": "Reprodução",
    "args": "",
-   "doc": ""
+   "doc": "Vai para o próximo item da fila (respeita aleatório e repetir)."
   },
   {
    "id": "play",
    "title": "Reproduzir",
    "category": "Reprodução",
    "args": "",
-   "doc": ""
+   "doc": "Toca (ou retoma) a mídia atual."
   },
   {
    "id": "play-pause",
    "title": "Reproduzir / pausar",
    "category": "Reprodução",
    "args": "",
-   "doc": ""
+   "doc": "Alterna entre tocar e pausar. Sem nada carregado, abre o seletor de arquivos."
   },
   {
    "id": "seek",
@@ -351,21 +456,21 @@ window.RD = {
    "title": "Tocar item da fila",
    "category": "Reprodução",
    "args": "<n>",
-   "doc": ""
+   "doc": "Toca o n-ésimo item da fila (começa em 1)."
   },
   {
    "id": "skip-back",
    "title": "Voltar (preferência)",
    "category": "Reprodução",
    "args": "",
-   "doc": ""
+   "doc": "Volta o número de segundos definido em skip_back (padrão 10)."
   },
   {
    "id": "config-open",
    "title": "Abrir configuração",
    "category": "Sistema",
    "args": "[folder|keymap|qss|settings|themes|plugins]",
-   "doc": ""
+   "doc": "Abre a pasta do usuário ou um dos arquivos de configuração no editor."
   },
   {
    "id": "set",
@@ -379,7 +484,7 @@ window.RD = {
    "title": "Alternar preferência",
    "category": "Sistema",
    "args": "<chave>",
-   "doc": ""
+   "doc": "Inverte uma preferência booleana. Ex.: toggle osd"
   },
   {
    "id": "bind",
@@ -393,7 +498,7 @@ window.RD = {
    "title": "Exportar tema",
    "category": "Sistema",
    "args": "[nome]",
-   "doc": ""
+   "doc": "Grava o tema atual como .json editável na pasta de temas."
   },
   {
    "id": "config-reload",
@@ -407,42 +512,42 @@ window.RD = {
    "title": "Remover atalho",
    "category": "Sistema",
    "args": "<tecla>",
-   "doc": ""
+   "doc": "Remove uma tecla do keymap.conf e recarrega os atalhos."
   },
   {
    "id": "quit",
    "title": "Sair",
    "category": "Sistema",
    "args": "",
-   "doc": ""
+   "doc": "Salva tudo e fecha o programa (mesmo com 'fechar para a bandeja' ligado)."
   },
   {
    "id": "sleep-off",
    "title": "Timer: desligar",
    "category": "Timer",
    "args": "",
-   "doc": ""
+   "doc": "Desliga o timer e restaura o volume, se estava em fade."
   },
   {
    "id": "sleep-extend",
    "title": "Timer: estender",
    "category": "Timer",
    "args": "[minutos]",
-   "doc": ""
+   "doc": "Acrescenta minutos ao timer (padrão 5); se desligado, liga com esse tempo."
   },
   {
    "id": "sleep-end-track",
    "title": "Timer: fim da faixa",
    "category": "Timer",
    "args": "",
-   "doc": ""
+   "doc": "Pausa quando a faixa atual terminar, sem avançar a fila."
   },
   {
    "id": "sleep-end-chapter",
    "title": "Timer: fim do capítulo",
    "category": "Timer",
    "args": "",
-   "doc": ""
+   "doc": "Pausa ao fim do capítulo atual (precisa de capítulos)."
   },
   {
    "id": "sleep-toggle",
@@ -456,14 +561,14 @@ window.RD = {
    "title": "Timer: minutos",
    "category": "Timer",
    "args": "<minutos>",
-   "doc": ""
+   "doc": "Pausa depois de N minutos de reprodução (aceita frações: sleep 0.5 = 30 s)."
   },
   {
    "id": "sleep-dialog",
    "title": "Timer: personalizado…",
    "category": "Timer",
    "args": "",
-   "doc": ""
+   "doc": "Pergunta a quantidade de minutos."
   },
   {
    "id": "sleep-at",
@@ -477,140 +582,140 @@ window.RD = {
    "title": "Alternar entre velocidades",
    "category": "Velocidade",
    "args": "<v1> <v2> [...]",
-   "doc": ""
+   "doc": "Avança para o próximo valor da lista; sem lista, usa speed_presets."
   },
   {
    "id": "speed",
    "title": "Definir velocidade",
    "category": "Velocidade",
    "args": "<valor>",
-   "doc": "De 0,25× a 4×. O padrão de fábrica é 0,5×."
+   "doc": "De 0,25× a 4×. O padrão de fábrica é 1× (ajuste em default_speed)."
   },
   {
    "id": "speed-mul",
    "title": "Multiplicar velocidade",
    "category": "Velocidade",
    "args": "<fator>",
-   "doc": ""
+   "doc": "Multiplica a velocidade. Ex.: speed-mul 2 dobra; speed-mul 0.5 reduz à metade."
   },
   {
    "id": "speed-step",
    "title": "Passo de velocidade",
    "category": "Velocidade",
    "args": "[±n]",
-   "doc": ""
+   "doc": "Anda n passos de speed_step (padrão 0,05). Ex.: speed-step +2"
   },
   {
    "id": "speed-add",
    "title": "Somar à velocidade",
    "category": "Velocidade",
    "args": "<±delta>",
-   "doc": ""
+   "doc": "Soma (ou subtrai) um valor à velocidade atual. Ex.: speed-add -0.1"
   },
   {
    "id": "speed-reset",
    "title": "Velocidade padrão",
    "category": "Velocidade",
    "args": "",
-   "doc": ""
+   "doc": "Volta à velocidade padrão (default_speed, 1× de fábrica)."
   },
   {
    "id": "speed-dialog",
    "title": "Velocidade personalizada…",
    "category": "Velocidade",
    "args": "",
-   "doc": ""
+   "doc": "Abre uma caixa para digitar a velocidade exata."
   },
   {
    "id": "volume",
    "title": "Definir volume",
    "category": "Volume",
    "args": "<0-200>",
-   "doc": ""
+   "doc": "Define o volume absoluto. Até 200% com o motor VLC; até 100% no Media Foundation."
   },
   {
    "id": "mute",
    "title": "Mudo",
    "category": "Volume",
    "args": "",
-   "doc": ""
+   "doc": "Liga ou desliga o mudo, preservando o volume."
   },
   {
    "id": "volume-step",
    "title": "Passo de volume",
    "category": "Volume",
    "args": "[±n]",
-   "doc": ""
+   "doc": "Anda n passos de volume_step (padrão 5%)."
   },
   {
    "id": "volume-add",
    "title": "Somar ao volume",
    "category": "Volume",
    "args": "<±n>",
-   "doc": ""
+   "doc": "Soma (ou subtrai) pontos percentuais ao volume."
   },
   {
    "id": "aspect-cycle",
    "title": "Alternar proporção",
    "category": "Vídeo",
    "args": "",
-   "doc": ""
+   "doc": "Alterna entre as proporções comuns (motor VLC)."
   },
   {
    "id": "sub-delay",
    "title": "Atraso da legenda",
    "category": "Vídeo",
    "args": "<±ms>",
-   "doc": ""
+   "doc": "Atrasa (+) ou adianta (−) a legenda em milissegundos (motor VLC)."
   },
   {
    "id": "audio-delay",
    "title": "Atraso do áudio",
    "category": "Vídeo",
    "args": "<±ms>",
-   "doc": ""
+   "doc": "Atrasa (+) ou adianta (−) o áudio em milissegundos (motor VLC)."
   },
   {
    "id": "snapshot",
    "title": "Capturar imagem",
    "category": "Vídeo",
    "args": "",
-   "doc": ""
+   "doc": "Salva o quadro atual do vídeo em PNG na pasta Imagens."
   },
   {
    "id": "sub-load",
    "title": "Carregar legenda…",
    "category": "Vídeo",
    "args": "[arquivo]",
-   "doc": ""
+   "doc": "Carrega uma legenda externa (.srt, .ass, .vtt…). Arrastar o arquivo também funciona."
   },
   {
    "id": "equalizer",
    "title": "Equalizador",
    "category": "Vídeo",
    "args": "<n|off>",
-   "doc": ""
+   "doc": "Aplica um preset do equalizador pelo número, ou off (motor VLC)."
   },
   {
    "id": "aspect",
    "title": "Proporção da imagem",
    "category": "Vídeo",
    "args": "<16:9|4:3|...|reset>",
-   "doc": ""
+   "doc": "Força uma proporção de imagem; reset volta à automática (motor VLC)."
   },
   {
    "id": "audio-cycle",
    "title": "Próxima faixa de áudio",
    "category": "Vídeo",
    "args": "",
-   "doc": ""
+   "doc": "Passa para a próxima faixa de áudio — útil em filmes dublados (motor VLC)."
   },
   {
    "id": "sub-cycle",
    "title": "Próxima legenda",
    "category": "Vídeo",
    "args": "",
-   "doc": ""
+   "doc": "Passa para a próxima legenda (motor VLC)."
   }
  ],
  "keymap": [
@@ -1087,11 +1192,188 @@ window.RD = {
    "accent": "#5eead4",
    "on_accent": "#00201b",
    "dark": true
+  },
+  "Floresta": {
+   "bg": "#0e1411",
+   "surface": "#131b17",
+   "surface2": "#1a241f",
+   "elevated": "#202c26",
+   "border": "#2a3832",
+   "text": "#e4efe8",
+   "muted": "#87a092",
+   "accent": "#8fd19e",
+   "on_accent": "#0b1a10",
+   "dark": true
+  },
+  "Dracula": {
+   "bg": "#21222c",
+   "surface": "#282a36",
+   "surface2": "#2f3241",
+   "elevated": "#343746",
+   "border": "#44475a",
+   "text": "#f8f8f2",
+   "muted": "#9aa3d0",
+   "accent": "#bd93f9",
+   "on_accent": "#21222c",
+   "dark": true
+  },
+  "Nord": {
+   "bg": "#2e3440",
+   "surface": "#3b4252",
+   "surface2": "#434c5e",
+   "elevated": "#4c566a",
+   "border": "#4c566a",
+   "text": "#eceff4",
+   "muted": "#a7b0c2",
+   "accent": "#88c0d0",
+   "on_accent": "#2e3440",
+   "dark": true
+  },
+  "Gruvbox": {
+   "bg": "#1d2021",
+   "surface": "#282828",
+   "surface2": "#32302f",
+   "elevated": "#3c3836",
+   "border": "#504945",
+   "text": "#ebdbb2",
+   "muted": "#a89984",
+   "accent": "#fabd2f",
+   "on_accent": "#282828",
+   "dark": true
+  },
+  "Solarized Escuro": {
+   "bg": "#002b36",
+   "surface": "#073642",
+   "surface2": "#0b3f4c",
+   "elevated": "#0f4654",
+   "border": "#1b5361",
+   "text": "#93a1a1",
+   "muted": "#6c8890",
+   "accent": "#268bd2",
+   "on_accent": "#fdf6e3",
+   "dark": true
+  },
+  "Solarized Claro": {
+   "bg": "#eee8d5",
+   "surface": "#fdf6e3",
+   "surface2": "#f4eddb",
+   "elevated": "#fffbf0",
+   "border": "#ddd6c1",
+   "text": "#073642",
+   "muted": "#657b83",
+   "accent": "#268bd2",
+   "on_accent": "#fdf6e3",
+   "dark": false
+  },
+  "Catppuccin Mocha": {
+   "bg": "#181825",
+   "surface": "#1e1e2e",
+   "surface2": "#313244",
+   "elevated": "#313244",
+   "border": "#45475a",
+   "text": "#cdd6f4",
+   "muted": "#a6adc8",
+   "accent": "#cba6f7",
+   "on_accent": "#1e1e2e",
+   "dark": true
+  },
+  "Catppuccin Latte": {
+   "bg": "#e6e9ef",
+   "surface": "#eff1f5",
+   "surface2": "#dce0e8",
+   "elevated": "#ffffff",
+   "border": "#ccd0da",
+   "text": "#4c4f69",
+   "muted": "#6c6f85",
+   "accent": "#8839ef",
+   "on_accent": "#ffffff",
+   "dark": false
+  },
+  "Tokyo Night": {
+   "bg": "#16161e",
+   "surface": "#1a1b26",
+   "surface2": "#24283b",
+   "elevated": "#292e42",
+   "border": "#2f3549",
+   "text": "#c0caf5",
+   "muted": "#9aa5ce",
+   "accent": "#7aa2f7",
+   "on_accent": "#16161e",
+   "dark": true
+  },
+  "One Dark": {
+   "bg": "#21252b",
+   "surface": "#282c34",
+   "surface2": "#2c313a",
+   "elevated": "#333842",
+   "border": "#3e4451",
+   "text": "#d7dae0",
+   "muted": "#9da5b4",
+   "accent": "#61afef",
+   "on_accent": "#1b1e24",
+   "dark": true
+  },
+  "Rosé Pine": {
+   "bg": "#191724",
+   "surface": "#1f1d2e",
+   "surface2": "#26233a",
+   "elevated": "#2a273f",
+   "border": "#403d52",
+   "text": "#e0def4",
+   "muted": "#908caa",
+   "accent": "#ebbcba",
+   "on_accent": "#191724",
+   "dark": true
+  },
+  "Everforest": {
+   "bg": "#272e33",
+   "surface": "#2d353b",
+   "surface2": "#343f44",
+   "elevated": "#3d484d",
+   "border": "#475258",
+   "text": "#d3c6aa",
+   "muted": "#9da9a0",
+   "accent": "#a7c080",
+   "on_accent": "#272e33",
+   "dark": true
   }
  },
+ "families": {
+  "Grafite": "ReproDoctor",
+  "Meia-noite": "ReproDoctor",
+  "Marfim": "ReproDoctor",
+  "Sépia": "ReproDoctor",
+  "OLED": "ReproDoctor",
+  "Floresta": "ReproDoctor",
+  "Dracula": "Públicos",
+  "Nord": "Públicos",
+  "Gruvbox": "Públicos",
+  "Solarized Escuro": "Públicos",
+  "Solarized Claro": "Públicos",
+  "Catppuccin Mocha": "Públicos",
+  "Catppuccin Latte": "Públicos",
+  "Tokyo Night": "Públicos",
+  "One Dark": "Públicos",
+  "Rosé Pine": "Públicos",
+  "Everforest": "Públicos"
+ },
+ "credits": {
+  "Dracula": "Zeno Rocha · draculatheme.com · MIT",
+  "Nord": "Arctic Ice Studio & Sven Greb · nordtheme.com · MIT",
+  "Gruvbox": "Pavel Pertsev (morhetz) · github.com/morhetz/gruvbox · MIT",
+  "Solarized Escuro": "Ethan Schoonover · ethanschoonover.com/solarized · MIT",
+  "Solarized Claro": "Ethan Schoonover · ethanschoonover.com/solarized · MIT",
+  "Catppuccin Mocha": "Catppuccin · catppuccin.com · MIT",
+  "Catppuccin Latte": "Catppuccin · catppuccin.com · MIT",
+  "Tokyo Night": "enkia · github.com/enkia/tokyo-night-vscode-theme · MIT",
+  "One Dark": "Atom (GitHub) · github.com/atom/one-dark-syntax · MIT",
+  "Rosé Pine": "Rosé Pine · rosepinetheme.com · MIT",
+  "Everforest": "sainnhe · github.com/sainnhe/everforest · MIT"
+ },
  "settings": {
+  "settings_version": 2,
   "engine": "auto",
-  "default_speed": 0.5,
+  "default_speed": 1.0,
   "speed_step": 0.05,
   "speed_presets": [
    0.5,
@@ -1139,6 +1421,20 @@ window.RD = {
   "osd": true,
   "osd_ms": 1300,
   "always_on_top": false,
+  "accent2": "",
+  "radius": -1,
+  "density": "normal",
+  "icon_stroke": 1.8,
+  "backdrop": "cover",
+  "backdrop_image": "",
+  "backdrop_opacity": 0.55,
+  "backdrop_blur": 80,
+  "glow": 34,
+  "window_opacity": 1.0,
+  "seek_style": "segments",
+  "seek_height": 4,
+  "cover_max": 340,
+  "title_scale": 1.0,
   "tray": true,
   "close_to_tray": false,
   "single_instance": true,

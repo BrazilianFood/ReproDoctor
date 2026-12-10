@@ -31,6 +31,10 @@ def main():
     w = MainWindow(settings=st, engine=QtEngine())
     cmds = w.commands.all(include_hidden=True)
     binds = keymap.default_entries()
+    # Documentar é viver: nenhum comando nasce sem descrição.
+    missing = [c.id for c in cmds if not c.doc]
+    if missing:
+        raise SystemExit("Comandos sem documentação (veja reprodoctor/command_docs.py): " + ", ".join(missing))
 
     lines = [f"# Referência de comandos — ReproDoctor {__version__}", "",
              "> Gerado automaticamente por `tools/gen_docs.py` a partir do registro de comandos.",
@@ -42,7 +46,7 @@ def main():
             cat = c.category
             lines += ["", f"## {cat}", "", "| Comando | O que faz | Teclas padrão |", "|---|---|---|"]
         keys = [k for k, l in binds if l == c.id or l.startswith(c.id + " ")]
-        doc = c.title + (f" — {c.doc}" if c.doc else "")
+        doc = f"**{c.title}** — {c.doc}"
         lines.append(f"| `{c.usage()}` | {doc} | {', '.join(f'`{k}`' for k in keys) or '—'} |")
     lines += ["", "## Sintaxe", "",
               "- Vários comandos numa linha: `speed 1; volume 60; osd \"pronto\"`",
@@ -58,7 +62,9 @@ def main():
         "keymap": [{"key": k, "line": l} for k, l in binds],
         "themes": {n: {k: t[k] for k in ("bg", "surface", "surface2", "elevated", "border", "text",
                                           "muted", "accent", "on_accent", "dark")}
-                   for n, t in theme.available().items() if n in theme.BUILTIN},
+                   for n, t in theme.available().items() if n in theme.BUILTIN or n in theme.PUBLIC},
+        "families": {n: t.get("family") for n, t in theme.available().items()},
+        "credits": {n: t.get("credit", "") for n, t in theme.available().items() if t.get("credit")},
         "settings": {k: v for k, v in DEFAULTS.items()
                      if k not in ("playlist", "positions", "speeds", "bookmarks", "recent", "geometry",
                                   "splitter", "current")},

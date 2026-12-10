@@ -59,12 +59,40 @@ interface e na documentação:
 
 ---
 
+## Briefing 3 · Executável, aparências públicas e documentação (10/12/2026)
+
+**Contexto.** O atalho `.bat` não aparece na busca do Windows.
+
+**Requisitos**
+1. **Ícone e executável.** Criar um ícone próprio e um executável do programa, encontrável pela busca do Windows.
+2. **Velocidade padrão 1×.** Substitui o 0,5× do briefing 1.
+3. **Tema Floresta** incorporado aos temas embutidos.
+4. **Aparência ainda mais rica.** Ampliar as possibilidades de personalização visual.
+5. **Aparências públicas.** Adotar temas públicos e consagrados.
+6. **Continuidade.** Seguir o lema *Simples por fora, poderoso por dentro.*
+7. **Documentar tudo.**
+
+**Novo princípio do produto:** **Documentar é viver.**
+
+### Como foi atendido
+
+| Requisito | Resposta |
+|---|---|
+| Ícone e executável | `assets/reprodoctor.ico` desenhado em código; `ReproDoctor.exe` (PyInstaller); `tools/install.py` cria atalhos no Menu Iniciar e na Área de Trabalho |
+| Velocidade 1× | `default_speed: 1.0`, com migração automática de quem tinha 0,5× de fábrica |
+| Floresta | Tema embutido, com degradê para musgo e títulos em Palatino |
+| Aparência mais rica | 14 ajustes (degradê, papel de parede, densidade, raio, traço, transparência…), todos com comando |
+| Aparências públicas | 11 temas consagrados com crédito e licença, mais importador de VS Code, base16 e Windows Terminal |
+| Documentar é viver | 4 guias novos; 102 comandos documentados; gerador que recusa comando sem descrição; comando `docs` |
+
+---
+
 ## Como cada requisito foi atendido
 
 | Requisito | Resposta |
 |---|---|
 | Formatos (MP3, MP4, M4B e "os dos melhores") | Motor duplo: libVLC (praticamente tudo) e Windows Media Foundation como alternativa embutida |
-| Velocidade com padrão 0,5× | `default_speed: 0.5`; cápsula com painel, deslizador, predefinições e 7 comandos de velocidade |
+| Velocidade com padrão 0,5× (1× desde o briefing 3) | `default_speed` (0,5 na 2.0, 1,0 na 2.1); cápsula com painel, deslizador, predefinições e 7 comandos de velocidade |
 | Timer de suspensão | Minutos, horário (`sleep-at`), fim da faixa, fim do capítulo, fade, extensão, bandeja |
 | Visual elegante | Temas gerados de tokens, ícones vetoriais próprios, tipografia Georgia, fundo atmosférico com a capa |
 | Poder total | **Tudo é um comando**: 87 comandos, `bind`, `set`, macros com `;`, plugins Python |

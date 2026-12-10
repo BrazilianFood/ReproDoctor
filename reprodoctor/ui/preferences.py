@@ -27,18 +27,23 @@ class PreferencesDialog(QDialog):
         self.win = window
         s = self.s = window.settings
         self.setWindowTitle("Preferências")
-        self.resize(640, 560)
+        self.resize(680, 640)
         root = QVBoxLayout(self)
         tabs = QTabWidget()
         root.addWidget(tabs, 1)
 
         def page(title):
+            from PyQt5.QtWidgets import QFrame, QScrollArea
             w = QWidget()
             f = QFormLayout(w)
             f.setContentsMargins(18, 18, 18, 18)
             f.setVerticalSpacing(11)
             f.setHorizontalSpacing(16)
-            tabs.addTab(w, title)
+            sc = QScrollArea()
+            sc.setWidget(w)
+            sc.setWidgetResizable(True)
+            sc.setFrameShape(QFrame.NoFrame)
+            tabs.addTab(sc, title)
             return f
 
         def spin(lo, hi, val, suffix="", dec=None, step=None):
@@ -104,10 +109,22 @@ class PreferencesDialog(QDialog):
         # ── Aparência ───────────────────────────────────────────────
         f = page("Aparência")
         self.theme = QComboBox()
-        for name in theme.available():
-            self.theme.addItem(name)
+        themes = theme.available()
+        for fam in (theme.FAMILY_OWN, theme.FAMILY_PUBLIC, theme.FAMILY_USER):
+            names = [n for n, t in themes.items() if t.get("family") == fam]
+            if names and self.theme.count():
+                self.theme.insertSeparator(self.theme.count())
+            for n in names:
+                self.theme.addItem(n)
+                self.theme.setItemData(self.theme.count() - 1, f"{fam} · {themes[n].get('credit', '')}".strip(" ·"), 3)
         self.theme.setCurrentText(s["theme"])
-        f.addRow("Tema", self.theme)
+        imp = QPushButton("Importar tema público…")
+        imp.setToolTip("VS Code (.json), base16/base24 (.yaml), Windows Terminal (.json)")
+        imp.clicked.connect(self._import)
+        row = QHBoxLayout()
+        row.addWidget(self.theme, 1)
+        row.addWidget(imp)
+        f.addRow("Tema", row)
         self.accent = s.get("accent", "")
         self.accent_btn = QPushButton()
         self.accent_btn.clicked.connect(self._pick_accent)
@@ -122,14 +139,73 @@ class PreferencesDialog(QDialog):
         self.scale = spin(0.7, 2.0, s["ui_scale"], " ×", 2, 0.05)
         f.addRow("Escala da interface", self.scale)
         self.font = QFontComboBox()
-        if s.get("font_family"):
-            self.font.setCurrentText(s["font_family"].split(",")[0])
+        self.font.setCurrentText((s.get("font_family") or "Segoe UI").split(",")[0])
         self.font_custom = check("Usar esta fonte na interface", bool(s.get("font_family")))
         f.addRow("Fonte", self.font)
         f.addRow(self.font_custom)
         self.display = QFontComboBox()
         self.display.setCurrentText((s.get("display_font") or "Georgia").split(",")[0])
         f.addRow("Fonte dos títulos", self.display)
+        self.accent2 = s.get("accent2", "")
+        self.accent2_btn = QPushButton()
+        self.accent2_btn.clicked.connect(self._pick_accent2)
+        reset2 = QPushButton("Sem degradê")
+        reset2.clicked.connect(lambda: self._set_accent2(""))
+        row = QHBoxLayout()
+        row.addWidget(self.accent2_btn)
+        row.addWidget(reset2)
+        row.addStretch(1)
+        f.addRow("Segunda cor (degradê)", row)
+        self._set_accent2(self.accent2)
+        self.radius = spin(-1, 28, int(s.get("radius", -1)), " px")
+        self.radius.setSpecialValueText("do tema")
+        f.addRow("Arredondamento", self.radius)
+        self.density = QComboBox()
+        for label, key in (("Compacta", "compact"), ("Normal", "normal"), ("Confortável", "comfortable")):
+            self.density.addItem(label, key)
+        self.density.setCurrentIndex(max(0, self.density.findData(s.get("density", "normal"))))
+        f.addRow("Densidade", self.density)
+        self.stroke = spin(1.0, 3.0, float(s.get("icon_stroke", 1.8)), "", 1, 0.1)
+        f.addRow("Traço dos ícones", self.stroke)
+        self.title_scale = spin(0.6, 2.0, float(s.get("title_scale", 1.0)), " ×", 2, 0.05)
+        f.addRow("Escala dos títulos", self.title_scale)
+        self.backdrop = QComboBox()
+        for label, key in (("Capa desfocada", "cover"), ("Brilho da cor", "gradient"),
+                           ("Papel de parede", "image"), ("Liso", "none")):
+            self.backdrop.addItem(label, key)
+        self.backdrop.setCurrentIndex(max(0, self.backdrop.findData(s.get("backdrop", "cover"))))
+        f.addRow("Fundo do palco", self.backdrop)
+        self.wallpaper = QLineEdit(s.get("backdrop_image", ""))
+        self.wallpaper.setPlaceholderText("nenhuma imagem")
+        pick = QPushButton("Escolher…")
+        pick.clicked.connect(self._pick_wallpaper)
+        row = QHBoxLayout()
+        row.addWidget(self.wallpaper, 1)
+        row.addWidget(pick)
+        f.addRow("Papel de parede", row)
+        self.bd_opacity = spin(0.0, 1.0, float(s.get("backdrop_opacity", 0.55)), "", 2, 0.05)
+        self.bd_blur = spin(0, 100, int(s.get("backdrop_blur", 80)))
+        self.glow = spin(0, 120, int(s.get("glow", 34)))
+        row = QHBoxLayout()
+        for lab, w in (("opacidade", self.bd_opacity), ("desfoque", self.bd_blur), ("brilho", self.glow)):
+            row.addWidget(QLabel(lab))
+            row.addWidget(w)
+        row.addStretch(1)
+        f.addRow("Ajustes do fundo", row)
+        self.seek_style = QComboBox()
+        self.seek_style.addItem("Segmentada por capítulos", "segments")
+        self.seek_style.addItem("Contínua", "continuous")
+        self.seek_style.setCurrentIndex(max(0, self.seek_style.findData(s.get("seek_style", "segments"))))
+        self.seek_h = spin(2, 10, int(s.get("seek_height", 4)), " px")
+        row = QHBoxLayout()
+        row.addWidget(self.seek_style, 1)
+        row.addWidget(QLabel("altura"))
+        row.addWidget(self.seek_h)
+        f.addRow("Barra de progresso", row)
+        self.cover_max = spin(120, 900, int(s.get("cover_max", 340)), " px")
+        f.addRow("Capa (lado máximo)", self.cover_max)
+        self.win_opacity = spin(0.3, 1.0, float(s.get("window_opacity", 1.0)), "", 2, 0.05)
+        f.addRow("Opacidade da janela", self.win_opacity)
         self.osd = check("Mostrar mensagens flutuantes (OSD)", s["osd"])
         f.addRow(self.osd)
         self.osd_ms = spin(400, 8000, s["osd_ms"], " ms")
@@ -186,6 +262,39 @@ class PreferencesDialog(QDialog):
         self.accent_btn.setText(("  " + shown) if hex_color else "  automática")
         self.accent_btn.setStyleSheet(f"QPushButton {{ border-left: 18px solid {shown}; }}")
 
+    def _set_accent2(self, hex_color):
+        self.accent2 = hex_color
+        self.accent2_btn.setText(("  " + hex_color) if hex_color else "  do tema")
+        shown = hex_color or "transparent"
+        self.accent2_btn.setStyleSheet(f"QPushButton {{ border-left: 18px solid {shown}; }}")
+
+    def _pick_accent2(self):
+        c = QColorDialog.getColor(QColor(self.accent2 or "#c9e4a5"), self, "Segunda cor")
+        if c.isValid():
+            self._set_accent2(c.name())
+
+    def _pick_wallpaper(self):
+        from PyQt5.QtWidgets import QFileDialog
+        path, _ = QFileDialog.getOpenFileName(self, "Papel de parede", "", "Imagens (*.png *.jpg *.jpeg *.webp *.bmp *.gif)")
+        if path:
+            self.wallpaper.setText(path)
+            self.backdrop.setCurrentIndex(self.backdrop.findData("image"))
+
+    def _import(self):
+        from PyQt5.QtWidgets import QFileDialog, QMessageBox
+        path, _ = QFileDialog.getOpenFileName(self, "Importar tema público", "",
+                                              "Temas (*.json *.yaml *.yml *.jsonc);;Todos os arquivos (*)")
+        if not path:
+            return
+        try:
+            name = theme.import_file(path)
+        except (OSError, ValueError, KeyError) as e:
+            QMessageBox.warning(self, "Importar tema", f"Não consegui importar:\n{e}")
+            return
+        if self.theme.findText(name) < 0:
+            self.theme.addItem(name)
+        self.theme.setCurrentText(name)
+
     def _pick_accent(self):
         c = QColorDialog.getColor(QColor(self.accent or "#d9a85b"), self, "Cor de destaque")
         if c.isValid():
@@ -216,6 +325,20 @@ class PreferencesDialog(QDialog):
         s["font_family"] = self.font.currentFont().family() if self.font_custom.isChecked() else ""
         disp = self.display.currentFont().family()
         s["display_font"] = "" if disp == "Georgia" else disp
+        s["accent2"] = self.accent2
+        s["radius"] = self.radius.value()
+        s["density"] = self.density.currentData()
+        s["icon_stroke"] = round(self.stroke.value(), 1)
+        s["title_scale"] = round(self.title_scale.value(), 2)
+        s["backdrop"] = self.backdrop.currentData()
+        s["backdrop_image"] = self.wallpaper.text().strip()
+        s["backdrop_opacity"] = round(self.bd_opacity.value(), 2)
+        s["backdrop_blur"] = self.bd_blur.value()
+        s["glow"] = self.glow.value()
+        s["seek_style"] = self.seek_style.currentData()
+        s["seek_height"] = self.seek_h.value()
+        s["cover_max"] = self.cover_max.value()
+        s["window_opacity"] = round(self.win_opacity.value(), 2)
         s["osd"] = self.osd.isChecked()
         s["osd_ms"] = self.osd_ms.value()
         s["tray"] = self.tray.isChecked()

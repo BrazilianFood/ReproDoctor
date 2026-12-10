@@ -1,0 +1,9 @@
+{
+  "name": "Brasa",
+  "background": "#1a1311",
+  "foreground": "#efe3d6",
+  "black": "#1a1311", "red": "#e2584a", "green": "#9fbf6a", "yellow": "#f0b35a",
+  "blue": "#f08c4a", "purple": "#d98b9e", "cyan": "#7fbfb0", "white": "#efe3d6",
+  "brightBlack": "#8a7a70", "brightBlue": "#ffa25e",
+  "selectionBackground": "#3a2a24", "cursorColor": "#f0b35a"
+}

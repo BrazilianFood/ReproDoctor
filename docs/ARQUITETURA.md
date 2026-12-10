@@ -25,14 +25,16 @@
 |---|---|---|
 | `commands.py` | Registro, parser de linhas, `parse_time` | `;` respeita aspas e caminhos do Windows sobrevivem (`escape=""`) |
 | `keymap.py` | `keymap.conf` ⇄ lista de pares | Separador de 2+ espaços permite teclas com espaço (`Media Next`) |
-| `theme.py` | Tokens → QPalette + QSS | Temas do usuário herdam (`extends`) e podem sobrescrever embutidos |
+| `theme.py` | Tokens → QPalette + QSS | 6 temas da casa + 11 públicos; herança (`extends`); importadores base16/VS Code/Windows Terminal |
+| `command_docs.py` | Descrição de cada comando | O registro completa o `doc`; `gen_docs.py` falha se faltar algum |
 | `icons.py` | 40 ícones em `QPainterPath` | Grade 24×24, traço 1,8; retintados em `set_colors` |
 | `plugins.py` | Carregamento isolado e API | Falhas não propagam: vão para o log |
 | `engines.py` | Interface única para dois motores | O VLC é consultado a cada 200 ms (sem callbacks entre threads) |
 | `mp4meta.py` | Capítulos, capa e tags MP4 | Lê só o átomo `moov`; nunca o arquivo inteiro |
 | `ui/widgets.py` | SeekBar, Stage, PlayButton, Pill, Toast | Tudo pintado à mão |
 | `ui/main_window.py` | Estado e comandos | `_register_commands` é o índice do programa |
-| `app.py` | Bootstrap e instância única | `QLocalServer` recebe arquivos de novas instâncias |
+| `app.py` | Bootstrap, instância única, `--selftest` | `QLocalServer` recebe arquivos de novas instâncias |
+| `tools/` | Ícone, documentação, executável, instalador | O ícone vem de `icons.brand_mark`, o mesmo desenho da janela |
 
 ## Decisões que valem registro
 
@@ -44,13 +46,18 @@
 - **Timer em segundos reais.** Nos modos de faixa e capítulo, o restante é `(fim - pos) / velocidade`.
 - **Menus mostram teclas sem registrá-las.** O texto após `\t` exibe o atalho; quem dispara é o
   `QShortcut` do keymap. Assim, mudar o keymap atualiza os menus sem duplicar disparos.
+- **Aparência em camadas.** Tema → ajustes (`settings.json`, valem para qualquer tema) → `user.qss` →
+  plugins. `theme.resolve` funde as duas primeiras; o QSS é gerado com densidade e raio já aplicados.
+- **Migração de preferências.** `settings_version` permite mudar padrões sem atropelar escolhas: na 2.1,
+  quem tinha 0,5× de fábrica passou a 1×, e quem escolheu outro valor o manteve.
 - **Documentação gerada.** `tools/gen_docs.py` instancia a janela fora da tela e extrai comandos,
   atalhos e temas para `COMANDOS.md` e `data.js`.
 
 ## Como adicionar um recurso
 
 1. Escreva o método na `MainWindow` (ou num plugin).
-2. Registre um comando em `_register_commands` com título, categoria, argumentos e documentação.
+2. Registre um comando em `_register_commands` com título, categoria e argumentos, e descreva-o em
+   `command_docs.py` (ou passe `doc=`). Sem descrição, `gen_docs.py` recusa a referência: documentar é viver.
 3. (Opcional) Dê a ele uma tecla em `DEFAULT_KEYMAP` e um item em `build_menus`.
 4. Rode `python tools/gen_docs.py`.
 

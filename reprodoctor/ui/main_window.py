@@ -213,7 +213,7 @@ class MainWindow(QMainWindow):
 
         # Velocidade
         R("speed", "Definir velocidade", "Velocidade", lambda a: self.set_speed(f(arg(a, 0))), "<valor>",
-          "De 0,25× a 4×. O padrão de fábrica é 0,5×.")
+          "De 0,25× a 4×. O padrão de fábrica é 1× (ajuste em default_speed).")
         R("speed-add", "Somar à velocidade", "Velocidade", lambda a: self.set_speed(self.speed + f(arg(a, 0))), "<±delta>")
         R("speed-step", "Passo de velocidade", "Velocidade",
           lambda a: self.set_speed(self.speed + f(arg(a, 0, "1")) * s["speed_step"]), "[±n]")
@@ -313,6 +313,31 @@ class MainWindow(QMainWindow):
           "[folder|keymap|qss|settings|themes|plugins]")
         R("config-reload", "Recarregar configuração", "Sistema", lambda a: self.config_reload(),
           doc="Relê keymap.conf, temas, user.qss e plugins.")
+        # Aparência avançada
+        R("theme-import", "Importar tema público", "Aparência", lambda a: self.import_theme(" ".join(a) or None), "[arquivo]",
+          "Converte temas do VS Code (.json), base16/base24 (.yaml) e Windows Terminal (.json) em temas ReproDoctor.")
+        R("backdrop", "Fundo do palco", "Aparência", lambda a: self._appearance("backdrop", arg(a, 0), ("cover", "gradient", "image", "none")),
+          "<cover|gradient|image|none>", "cover = capa desfocada; gradient = brilho da cor; image = papel de parede; none = liso.")
+        R("wallpaper", "Papel de parede", "Aparência", lambda a: self.set_wallpaper(" ".join(a) or None), "[imagem|none]",
+          "Define a imagem de fundo do palco e liga o modo image.")
+        R("backdrop-blur", "Desfoque do fundo", "Aparência", lambda a: self._appearance("backdrop_blur", int(f(arg(a, 0))), range(0, 101)), "<0-100>")
+        R("backdrop-opacity", "Opacidade do fundo", "Aparência", lambda a: self._appearance("backdrop_opacity", round(f(arg(a, 0)), 2)), "<0-1>")
+        R("glow", "Brilho da cor no palco", "Aparência", lambda a: self._appearance("glow", int(f(arg(a, 0))), range(0, 121)), "<0-120>")
+        R("density", "Densidade", "Aparência", lambda a: self._appearance("density", arg(a, 0), ("compact", "normal", "comfortable")),
+          "<compact|normal|comfortable>")
+        R("radius", "Arredondamento", "Aparência", lambda a: self._appearance("radius", -1 if arg(a, 0) == "reset" else int(f(a[0])), range(-1, 29)),
+          "<0-28|reset>")
+        R("accent2", "Segunda cor (degradê)", "Aparência", lambda a: self.set_accent2(a[0] if a else None), "[#rrggbb|reset]",
+          "Pinta o botão play e a barra de progresso com um degradê entre as duas cores.")
+        R("icon-stroke", "Traço dos ícones", "Aparência", lambda a: self._appearance("icon_stroke", round(f(arg(a, 0)), 1)), "<1.0-3.0>")
+        R("opacity", "Transparência da janela", "Aparência", lambda a: self._appearance("window_opacity", round(f(arg(a, 0)), 2)), "<0.3-1>")
+        R("cover-size", "Tamanho máximo da capa", "Aparência", lambda a: self._appearance("cover_max", int(f(arg(a, 0)))), "<px>")
+        R("title-scale", "Escala dos títulos", "Aparência", lambda a: self._appearance("title_scale", round(f(arg(a, 0)), 2)), "<0.6-2>")
+        R("appearance-reset", "Restaurar aparência", "Aparência", lambda a: self.appearance_reset(),
+          doc="Volta todas as chaves de aparência avançada ao padrão de fábrica (mantém o tema).")
+        R("docs", "Abrir documentação", "Interface", lambda a: self.open_docs(arg(a, 0, "index")),
+          "[index|manual|comandos|temas|aparencia|personalizacao|instalacao|arquitetura|filosofia]",
+          "Documentar é viver: abre o guia pedido (local ou no GitHub).")
         R("theme-export", "Exportar tema", "Sistema", lambda a: open_in_explorer(theme.export(self.tokens, " ".join(a) or None)), "[nome]")
         R("quit", "Sair", "Sistema", lambda a: self.quit())
 
@@ -636,6 +661,12 @@ class MainWindow(QMainWindow):
         self.seek.set_colors(self.tokens)
         self.stage.set_colors(self.tokens)
         self.toast.set_colors(self.tokens)
+        self.b_play.accent2 = self.tokens.get("accent2") or ""
+        self.b_play.update()
+        try:
+            self.setWindowOpacity(min(1.0, max(0.3, float(self.tokens.get("window_opacity") or 1.0))))
+        except (TypeError, ValueError):
+            self.setWindowOpacity(1.0)
         self.setWindowIcon(icons.app_icon())
         if getattr(self, "tray", None):
             self.tray.setIcon(icons.app_icon())
@@ -750,10 +781,33 @@ class MainWindow(QMainWindow):
         M(m, "Sempre no topo", "on-top-toggle", checked=self.settings["always_on_top"])
         m.addSeparator()
         th = m.addMenu("Tema")
-        for name in theme.available():
-            M(th, name, f'theme "{name}"', checked=name == self.tokens.get("name"))
+        themes = theme.available()
+        for fam in (theme.FAMILY_OWN, theme.FAMILY_PUBLIC, theme.FAMILY_USER):
+            names = [n for n, t in themes.items() if t.get("family") == fam]
+            if not names:
+                continue
+            sub = th if fam == theme.FAMILY_OWN else th.addMenu(fam)
+            for name in names:
+                tip = themes[name].get("credit", "")
+                a = M(sub, name, f'theme "{name}"', checked=name == self.tokens.get("name"))
+                a.setToolTip(tip)
         th.addSeparator()
+        M(th, "Importar tema público… (VS Code, base16, Terminal)", "theme-import")
         M(th, "Exportar tema atual para editar", "theme-export")
+        ap = m.addMenu("Aparência")
+        for mode, label in (("cover", "Fundo: capa desfocada"), ("gradient", "Fundo: brilho da cor"),
+                            ("image", "Fundo: papel de parede"), ("none", "Fundo: liso")):
+            M(ap, label, f"backdrop {mode}", checked=self.settings["backdrop"] == mode)
+        M(ap, "Escolher papel de parede…", "wallpaper")
+        ap.addSeparator()
+        for d, label in (("compact", "Densidade compacta"), ("normal", "Densidade normal"), ("comfortable", "Densidade confortável")):
+            M(ap, label, f"density {d}", checked=self.settings["density"] == d)
+        ap.addSeparator()
+        M(ap, "Barra em segmentos", "set seek_style \"segments\"", checked=self.settings["seek_style"] != "continuous")
+        M(ap, "Barra contínua", "set seek_style \"continuous\"", checked=self.settings["seek_style"] == "continuous")
+        ap.addSeparator()
+        M(ap, "Segunda cor (degradê)…", "accent2")
+        M(ap, "Restaurar aparência de fábrica", "appearance-reset")
         M(m, "Aumentar interface", "ui-zoom +0.1")
         M(m, "Diminuir interface", "ui-zoom -0.1")
         M(m, "Tamanho original", "ui-zoom 1")
@@ -776,8 +830,12 @@ class MainWindow(QMainWindow):
 
         m = mb.addMenu("Aj&uda")
         M(m, "Atalhos de teclado", "help-keys")
-        a = m.addAction("Documentação")
-        a.triggered.connect(self._open_docs)
+        dm = m.addMenu("Documentação")
+        for key, label in (("index", "Página interativa"), ("manual", "Manual"), ("comandos", "Referência de comandos"),
+                           ("aparencia", "Guia de aparência"), ("temas", "Temas e créditos"),
+                           ("personalizacao", "Personalização total"), ("instalacao", "Instalação e executável"),
+                           ("arquitetura", "Arquitetura"), ("filosofia", "Filosofia")):
+            M(dm, label, f"docs {key}")
         M(m, "Sobre o ReproDoctor", "about")
 
     # ═════════════════════════════════════════════════════════════════
@@ -1833,6 +1891,88 @@ class MainWindow(QMainWindow):
         self.apply_settings()
         self.osd("Cor de destaque atualizada", "droplet")
 
+    def _appearance(self, key, value, allowed=None):
+        if allowed is not None and value not in allowed:
+            raise CommandError(f"valores aceitos: {', '.join(map(str, allowed)) if not isinstance(allowed, range) else f'{allowed.start}–{allowed.stop - 1}'}")
+        self.settings[key] = value
+        self.apply_settings()
+        self.osd(f"{key.replace('_', ' ')}  ·  {value}", "droplet")
+
+    def set_wallpaper(self, path=None):
+        if path is None:
+            path, _ = QFileDialog.getOpenFileName(self, "Papel de parede do palco", os.path.expanduser("~"),
+                                                  "Imagens (*.png *.jpg *.jpeg *.webp *.bmp *.gif)")
+            if not path:
+                return
+        if path.lower() == "none":
+            self.settings["backdrop_image"] = ""
+            self.settings["backdrop"] = "cover"
+        else:
+            if not os.path.isfile(path):
+                raise CommandError(f"imagem não encontrada: {path}")
+            self.settings["backdrop_image"] = os.path.abspath(path)
+            self.settings["backdrop"] = "image"
+        self.apply_settings()
+        self.osd("Papel de parede aplicado" if self.settings["backdrop"] == "image" else "Papel de parede removido", "droplet")
+
+    def set_accent2(self, value=None):
+        if value is None:
+            from PyQt5.QtWidgets import QColorDialog
+            from PyQt5.QtGui import QColor
+            c = QColorDialog.getColor(QColor(self.tokens.get("accent2") or self.tokens["accent"]), self, "Segunda cor")
+            if not c.isValid():
+                return
+            value = c.name()
+        if value in ("reset", "auto", ""):
+            self.settings["accent2"] = ""
+        elif re.fullmatch(r"#?[0-9a-fA-F]{6}", value):
+            self.settings["accent2"] = "#" + value.lstrip("#")
+        else:
+            raise CommandError("use #rrggbb ou reset")
+        self.apply_settings()
+        self.osd("Degradê " + (self.settings["accent2"] or "do tema"), "droplet")
+
+    def appearance_reset(self):
+        from ..settings import DEFAULTS
+        for k in ("accent", "accent2", "radius", "density", "icon_stroke", "backdrop", "backdrop_image",
+                  "backdrop_opacity", "backdrop_blur", "glow", "window_opacity", "seek_style", "seek_height",
+                  "cover_max", "title_scale", "ui_scale", "font_family", "display_font"):
+            self.settings[k] = DEFAULTS[k]
+        self.apply_settings()
+        self.osd("Aparência de fábrica restaurada", "droplet")
+
+    def import_theme(self, path=None):
+        if path is None:
+            path, _ = QFileDialog.getOpenFileName(
+                self, "Importar tema público", os.path.expanduser("~"),
+                "Temas (*.json *.yaml *.yml *.jsonc);;Todos os arquivos (*)")
+            if not path:
+                return
+        try:
+            name = theme.import_file(path)
+        except (OSError, ValueError, KeyError) as e:
+            raise CommandError(f"não consegui importar: {e}")
+        self.settings["theme"] = name
+        self.apply_settings()
+        self.osd(f"Tema importado  ·  {name}", "droplet")
+
+    def open_docs(self, which="index"):
+        import sys
+        names = {"index": "index.html", "manual": "MANUAL.md", "comandos": "COMANDOS.md", "temas": "TEMAS.md",
+                 "aparencia": "APARENCIA.md", "personalizacao": "PERSONALIZACAO.md", "instalacao": "INSTALACAO.md",
+                 "arquitetura": "ARQUITETURA.md", "filosofia": "FILOSOFIA.md", "prompt": "PROMPT.md"}
+        fn = names.get(which.lower())
+        if not fn:
+            raise CommandError("use " + "|".join(names))
+        bases = [os.path.join(app_dir(), "docs"), os.path.join(getattr(sys, "_MEIPASS", app_dir()), "docs")]
+        local = next((os.path.join(b, fn) for b in bases if os.path.exists(os.path.join(b, fn))), None)
+        if local:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(local))
+        elif fn == "index.html":
+            QDesktopServices.openUrl(QUrl("https://brazilianfood.github.io/ReproDoctor/"))
+        else:
+            QDesktopServices.openUrl(QUrl(f"https://github.com/BrazilianFood/ReproDoctor/blob/main/docs/{fn}"))
+
     def ui_zoom(self, value):
         cur = float(self.settings["ui_scale"])
         v = cur + float(value) if value[:1] in "+-" else float(value)
@@ -1934,9 +2074,7 @@ class MainWindow(QMainWindow):
             f"<p style='color:gray'>Sua pasta: {user_dir()}</p>")
 
     def _open_docs(self):
-        local = os.path.join(app_dir(), "docs", "index.html")
-        url = QUrl.fromLocalFile(local) if os.path.exists(local) else QUrl("https://github.com/BrazilianFood/ReproDoctor")
-        QDesktopServices.openUrl(url)
+        self.open_docs("index")
 
     # ═════════════════════════════════════════════════════════════════
     #  Bandeja do sistema

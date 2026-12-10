@@ -70,7 +70,7 @@ Ctrl+Right               chapter-next
 PgUp                     chapter-prev
 PgDown                   chapter-next
 
-# ── Velocidade (padrão 0,50×) ──────────────────────────────
+# ── Velocidade (padrão 1×) ─────────────────────────────────
 [                        speed-step -1
 ]                        speed-step +1
 {                        speed-mul 0.5

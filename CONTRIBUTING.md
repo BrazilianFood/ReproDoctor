@@ -7,8 +7,11 @@ Bem-vindo, pessoa ou agente.
 2. **Prefira plugin a núcleo** quando o recurso for de nicho.
 3. **Nada de cores fixas** na interface: use os tokens do tema (`self.tokens[...]`).
 4. **Ícones** novos vão em `icons.py`, na grade 24×24 com traço 1,8.
-5. Depois de mexer em comandos ou atalhos: `python tools/gen_docs.py`.
-6. Registre a mudança no `CHANGELOG.md` e, se quiser, assine o `MURAL.md`.
+5. **Documentar é viver**: todo comando novo ganha descrição em `reprodoctor/command_docs.py` (ou `doc=`).
+   Depois de mexer em comandos ou atalhos, rode `python tools/gen_docs.py`, que falha se faltar descrição.
+   Recurso novo também ganha linha no guia certo em `docs/` e no `CHANGELOG.md`.
+6. Temas públicos novos entram em `theme.PUBLIC` com `credit` (autor · origem · licença) e na tabela de `docs/TEMAS.md`.
+7. Se quiser, assine o `MURAL.md`.
 
 Teste mínimo antes do commit:
 

@@ -10,10 +10,13 @@ import os
 
 from .paths import user_path
 
+SETTINGS_VERSION = 2
+
 DEFAULTS = {
+    "settings_version": SETTINGS_VERSION,
     # Reprodução ---------------------------------------------------------
     "engine": "auto",                 # auto | vlc | qt
-    "default_speed": 0.5,             # requisito de origem: 0,5× por padrão
+    "default_speed": 1.0,             # 1× desde a 2.1 (era 0,5× na 1.0/2.0)
     "speed_step": 0.05,
     "speed_presets": [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0],
     "remember_speed_per_file": False,
@@ -43,6 +46,21 @@ DEFAULTS = {
     "osd": True,
     "osd_ms": 1300,
     "always_on_top": False,
+    # Aparência avançada (2.1) — tudo também ajustável por comando ----------
+    "accent2": "",                    # segunda cor: degradê no botão play e na barra
+    "radius": -1,                     # -1 = raio do tema; 0..28 px
+    "density": "normal",              # compact | normal | comfortable
+    "icon_stroke": 1.8,               # espessura do traço dos ícones
+    "backdrop": "cover",              # cover | gradient | image | none
+    "backdrop_image": "",             # papel de parede do palco (modo image)
+    "backdrop_opacity": 0.55,
+    "backdrop_blur": 80,              # 0 = nítido … 100 = desfocado
+    "glow": 34,                       # brilho da cor de destaque no palco (0-120)
+    "window_opacity": 1.0,
+    "seek_style": "segments",         # segments | continuous
+    "seek_height": 4,
+    "cover_max": 340,
+    "title_scale": 1.0,
     # Sistema ------------------------------------------------------------
     "tray": True,
     "close_to_tray": False,
@@ -69,8 +87,18 @@ class Settings(dict):
                 data = json.load(f)
             if isinstance(data, dict):
                 self.update(data)
+                self._migrate(data)
         except (OSError, ValueError):
             pass
+
+    def _migrate(self, data):
+        """Leva arquivos antigos ao formato atual sem perder escolhas do usuário."""
+        old = data.get("settings_version", 1)
+        if old < 2:
+            # 1.0/2.0 vinham de fábrica com 0,5×; quem nunca mudou passa ao novo padrão 1×.
+            if data.get("default_speed") == 0.5:
+                self["default_speed"] = 1.0
+        self["settings_version"] = SETTINGS_VERSION
 
     def save(self):
         tmp = self.path + ".tmp"

@@ -69,6 +69,9 @@ class CommandRegistry:
         self.listeners = []     # callbacks(line) chamados após cada execução
 
     def add(self, id, title, category, fn, args="", doc="", source="core", hidden=False):
+        if not doc:
+            from .command_docs import DOCS  # documentar é viver
+            doc = DOCS.get(id, "")
         self._cmds[id] = Command(id, title, category, fn, args, doc, source, hidden)
         return self._cmds[id]
 

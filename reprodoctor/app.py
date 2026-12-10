@@ -42,6 +42,37 @@ def _forward_to_running(paths):
     return True
 
 
+def _selftest(app, argv):
+    """ReproDoctor --selftest <mídia> --report <arquivo.json>
+
+    Abre a mídia, toca por alguns segundos e grava um relatório em JSON:
+    motor, estado, duração, posição, velocidade, temas e comandos. Serve para
+    validar uma instalação ou um executável recém-gerado.
+    """
+    from PyQt5.QtCore import QTimer
+    from .settings import Settings
+    from .ui.main_window import MainWindow
+    from . import theme, __version__
+    media = argv[argv.index("--selftest") + 1] if len(argv) > argv.index("--selftest") + 1 else ""
+    report = argv[argv.index("--report") + 1] if "--report" in argv else "reprodoctor-selftest.json"
+    st = Settings()
+    st["volume"], st["single_instance"], st["plugins_enabled"] = 0, False, False
+    win = MainWindow(files=[media] if media else [], settings=st)
+    win.show()
+
+    def finish():
+        data = {"version": __version__, "frozen": bool(getattr(sys, "frozen", False)), "engine": win.engine.name,
+                "state": win.state, "duration_ms": win.duration, "position_ms": win.pos, "speed": win.speed,
+                "default_speed": st["default_speed"], "chapters": len(win.chapters),
+                "commands": len(win.commands.all(include_hidden=True)), "bindings": len(win.bindings),
+                "themes": len(theme.available())}
+        with open(report, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+        win.quit()
+    QTimer.singleShot(4500, finish)
+    return app.exec_()
+
+
 def main(argv=None):
     argv = list(sys.argv if argv is None else argv)
     if hasattr(Qt, "AA_EnableHighDpiScaling"):
@@ -52,9 +83,12 @@ def main(argv=None):
     app.setStyle(AppStyle("Fusion"))
     app.setQuitOnLastWindowClosed(False)
 
+    if "--selftest" in argv:
+        return _selftest(app, argv)
+
     from .settings import Settings
     settings = Settings()
-    files = argv[1:]
+    files = [a for a in argv[1:] if not a.startswith("--")]
 
     server = None
     if settings.get("single_instance", True):

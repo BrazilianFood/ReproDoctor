@@ -1,0 +1,18 @@
+// Exemplo no formato de tema do VS Code (comentários são aceitos)
+{
+  "name": "Neblina",
+  "type": "light",
+  "colors": {
+    "editor.background": "#f6f7f9",
+    "editor.foreground": "#2b2f36",
+    "sideBar.background": "#eceef2",
+    "editorWidget.background": "#ffffff",
+    "list.hoverBackground": "#e4e7ec",
+    "panel.border": "#d5d9e0",
+    "descriptionForeground": "#6b7280",
+    "button.background": "#3b6fd8",
+    "button.foreground": "#ffffff",
+    "textLink.activeForeground": "#7c4ddb",
+    "errorForeground": "#c0392b",
+  }
+}

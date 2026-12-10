@@ -1,5 +1,37 @@
 # Histórico
 
+## 2.1.0 · 2026-12-10 · "Documentar é viver"
+
+Nova filosofia do projeto: **documentar é viver**.
+
+**Executável e ícone**
+- Ícone próprio (`assets/reprodoctor.ico`, 16–256 px), desenhado em código e igual na janela e na bandeja.
+- `tools/build_exe.py` gera o `ReproDoctor.exe` com ícone, versão e descrição embutidos (PyInstaller).
+- `tools/install.py` instala sem administrador e cria atalhos no Menu Iniciar (busca do Windows) e na
+  Área de Trabalho; `--uninstall` remove sem tocar nas suas configurações.
+- `ReproDoctor.exe --selftest <mídia> --report <json>` valida uma instalação.
+
+**Reprodução**
+- A **velocidade padrão passa a 1×**. Preferências antigas com 0,5× de fábrica migram sozinhas
+  (`settings_version`); quem escolheu outro valor o mantém.
+
+**Aparência**
+- Tema **Floresta** passa a ser embutido.
+- **11 aparências públicas** com crédito e licença: Dracula, Nord, Gruvbox, Solarized (escuro e claro),
+  Catppuccin (Mocha e Latte), Tokyo Night, One Dark, Rosé Pine e Everforest.
+- **Importador de temas públicos**: VS Code (.json com comentários), base16/base24 (.yaml) e Windows
+  Terminal (.json) → `theme-import`.
+- **Aparência avançada**, com comandos, menu Exibir ▸ Aparência e Preferências: segunda cor com degradê
+  (`accent2`), fundo do palco (capa, brilho, papel de parede ou liso), desfoque, opacidade e brilho,
+  densidade, arredondamento, traço dos ícones, escala dos títulos, tamanho da capa, transparência da
+  janela, estilo e altura da barra; `appearance-reset`.
+- Menus e Preferências agrupam os temas em *ReproDoctor*, *Públicos* e *Seus temas*.
+
+**Documentação**
+- Novos guias: FILOSOFIA, INSTALACAO, TEMAS e APARENCIA; comando `docs <guia>` e menu Ajuda ▸ Documentação.
+- Todos os 102 comandos documentados (`command_docs.py`); `gen_docs.py` recusa comandos sem descrição.
+
+
 ## 2.0.0 · 2026-12-10 · "Tudo é um comando"
 
 Repaginação completa e nova filosofia: poder total a quem usa.

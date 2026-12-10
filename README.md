@@ -4,10 +4,13 @@
 
 **Reprodutor de áudio, vídeo e audiolivros em que quem manda é você.**
 
-*Poder total a quem usa · o máximo de recursos · tudo é um comando*
+*Poder total a quem usa · o máximo de recursos · tudo é um comando · documentar é viver*
 
 [Página interativa](https://brazilianfood.github.io/ReproDoctor/) · [Manual](docs/MANUAL.md) · [Comandos](docs/COMANDOS.md) ·
-[Personalização](docs/PERSONALIZACAO.md) · [Arquitetura](docs/ARQUITETURA.md) · [Briefing](docs/PROMPT.md)
+[Instalação](docs/INSTALACAO.md) · [Aparência](docs/APARENCIA.md) · [Temas](docs/TEMAS.md) ·
+[Personalização](docs/PERSONALIZACAO.md) · [Arquitetura](docs/ARQUITETURA.md) · [Filosofia](docs/FILOSOFIA.md) · [Briefing](docs/PROMPT.md)
+
+<img src="assets/reprodoctor.png" width="96" alt="Ícone do ReproDoctor">
 
 </div>
 
@@ -15,14 +18,20 @@
 
 ## Em 30 segundos
 
+**Sem Python:** baixe o `.zip` em [Releases](https://github.com/BrazilianFood/ReproDoctor/releases) e abra `ReproDoctor.exe`.
+
+**Do código, com ícone no Menu Iniciar, na busca do Windows e na Área de Trabalho:**
+
 ```bash
 pip install -r requirements.txt
-python main.py                 # ou dois cliques em ReproDoctor.bat
+python main.py                      # roda direto
+python tools/build_exe.py           # gera dist/ReproDoctor/ReproDoctor.exe (veja docs/INSTALACAO.md)
+python tools/install.py             # instala e cria os atalhos
 ```
 
 - **Toca de tudo.** Com o VLC (64 bits) instalado, usa o libVLC e abre praticamente qualquer formato.
   Sem ele, usa o Windows Media Foundation. **MP3, MP4 e M4B funcionam nos dois.**
-- **Velocidade começa em 0,5×**, ajustável de 0,25× a 4× com o tom da voz preservado.
+- **Velocidade de 0,25× a 4×** com o tom da voz preservado. O padrão é 1× e pode ser mudado.
 - **Timer de suspensão**: por minutos, num horário (`sleep-at 23:30`), ao fim da faixa ou do
   capítulo, com o volume diminuindo aos poucos.
 - **Audiolivros de verdade**: capítulos M4B, barra de progresso segmentada, capa, retomada
@@ -52,13 +61,13 @@ Com isso você consegue:
 | Camada | Como mudar |
 |---|---|
 | Atalhos | `keymap.conf` (texto) · editor visual · `bind` / `unbind` |
-| Aparência | 5 temas · temas JSON seus · cor de destaque · escala · fontes · `user.qss` |
+| Aparência | 17 temas (6 da casa + 11 públicos) · importa VS Code, base16 e Windows Terminal · degradê, papel de parede, densidade, transparência… · `user.qss` |
 | Comportamento | Preferências · `settings.json` · comando `set <chave> <valor>` |
 | Recursos novos | Plugins Python com `setup(api)`, comandos e eventos |
 | Instalação | Modo portátil: crie `portable.txt` ao lado do `main.py` |
 
 Exemplos prontos em [`examples/`](examples/): um plugin de audiolivro que volta 30 s quando o
-timer pausa, um plugin mínimo e o tema *Floresta*.
+timer pausa, um plugin mínimo e temas nos três formatos públicos que o importador aceita.
 
 ## Estrutura
 
@@ -66,8 +75,9 @@ timer pausa, um plugin mínimo e o tema *Floresta*.
 main.py                    ponto de entrada
 reprodoctor/
   commands.py              registro de comandos e linguagem de linhas
+  command_docs.py          a descrição de cada comando (documentar é viver)
   keymap.py                keymap.conf: o tesouro escondido à vista de todos
-  theme.py                 temas como dados → QSS
+  theme.py                 temas como dados → QSS; paletas públicas; importadores
   icons.py                 ícones vetoriais desenhados em código
   plugins.py               carregador e API de plugins
   engines.py               libVLC e Windows Media Foundation
@@ -75,7 +85,9 @@ reprodoctor/
   ui/                      janela, paleta, editor de atalhos, preferências, widgets
 docs/                      manual, referência, personalização, arquitetura, página interativa
 examples/                  plugins e temas de exemplo
-tools/gen_docs.py          gera a referência de comandos a partir do código
+assets/                    ícone (.ico/.png) gerado da marca desenhada em código
+tools/gen_docs.py          gera a referência e recusa comandos sem documentação
+tools/make_icon.py         desenha o ícone · build_exe.py gera o .exe · install.py cria os atalhos
 ```
 
 ## Autoria

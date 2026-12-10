@@ -17,13 +17,13 @@
 │  autor — álbum · Capítulo 3 de 12                          ││                    │
 └────────────────────────────────────────────────────────────┘└────────────────────┘
  04:00 ━━━━━━━━━━━╸━━━━━━━━━━━━┃━━━━━━━━━━━━━┃━━━━━━━━━━  09:06   ← segmentos = capítulos
- (0,5×) (Timer)         ⤨  ⏮  ↺10  ●  30↻  ⏭  ⟳         ☰  🔈──●── ▢ ⛶ >_
+ (1,0×) (Timer)         ⤨  ⏮  ↺10  ●  30↻  ⏭  ⟳         ☰  🔈──●── ▢ ⛶ >_
 ```
 
 - **Barra de progresso**: cada segmento é um capítulo. Passe o mouse para ver o tempo e o nome do
   capítulo; os pontinhos acima são seus marcadores e a faixa clara é a região A-B.
 - Clique na **duração** à direita para alternar para o tempo restante.
-- **Cápsula de velocidade**: painel com deslizador, predefinições e o botão *Padrão 0,5×*.
+- **Cápsula de velocidade**: painel com deslizador, predefinições e o botão *Padrão* (1× de fábrica; mude em Preferências ▸ Reprodução).
 - **Cápsula do timer**: mostra a contagem regressiva e acende na cor de destaque quando ativo.
 - Duplo clique no palco ou no vídeo: tela cheia. Na tela cheia, os controles somem quando o
   mouse para.
@@ -34,7 +34,7 @@
 |---|---|---|
 | Mais rápido / mais devagar (passo de 0,05) | `]` / `[` | `speed-step ±1` |
 | Dobrar / metade | `}` / `{` | `speed-mul 2` / `speed-mul 0.5` |
-| Voltar ao padrão (0,5×) | `Backspace` | `speed-reset` |
+| Voltar ao padrão (1×, configurável) | `Backspace` | `speed-reset` |
 | Velocidades fixas | `Alt+1`…`Alt+6` | `speed 0.5` … `speed 2` |
 | Alternar entre várias | `Ctrl+Shift+S` | `speed-cycle 0.5 0.75 1 1.5 2` |
 

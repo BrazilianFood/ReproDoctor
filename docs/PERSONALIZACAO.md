@@ -44,7 +44,7 @@ Qualquer chave pode ser alterada em tempo real: `set skip_back 15`, `set speed_p
 
 | Chave | Padrão | Efeito |
 |---|---|---|
-| `default_speed` | `0.5` | Velocidade inicial e de `speed-reset` |
+| `default_speed` | `1.0` | Velocidade inicial e de `speed-reset` (era 0,5 até a 2.0) |
 | `speed_step` | `0.05` | Passo de `speed-step` |
 | `speed_presets` | `[0.5 … 3.0]` | Chips do painel e `speed-cycle` sem argumentos |
 | `remember_speed_per_file` | `false` | Lembra a velocidade por arquivo |
@@ -63,12 +63,16 @@ Qualquer chave pode ser alterada em tempo real: `set skip_back 15`, `set speed_p
 | `single_instance` | `true` | Arquivos abertos vão para a janela existente |
 | `engine` | `"auto"` | `auto`, `vlc` ou `qt` |
 | `plugins_enabled` | `true` | Carregar plugins |
+| `accent2`, `backdrop`, `density`, `radius`… | — | Aparência avançada: tabela completa em [APARENCIA.md](APARENCIA.md) |
 
 Plugins podem guardar suas próprias chaves no mesmo arquivo.
 
 ## 3. Temas
 
-Embutidos: **Grafite** (ouro velho), **Meia-noite**, **Marfim** (claro), **Sépia** e **OLED**.
+> Guia completo, com os 11 temas públicos, créditos e o importador de VS Code, base16 e Windows Terminal: [TEMAS.md](TEMAS.md).
+
+Da casa: **Grafite** (ouro velho), **Meia-noite**, **Marfim** (claro), **Sépia**, **OLED** e **Floresta**.
+Públicos: Dracula, Nord, Gruvbox, Solarized (escuro e claro), Catppuccin (Mocha e Latte), Tokyo Night, One Dark, Rosé Pine e Everforest.
 
 ```json
 {

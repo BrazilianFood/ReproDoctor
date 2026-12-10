@@ -13,11 +13,16 @@ from PyQt5.QtGui import QColor, QFont, QIcon, QPainter, QPainterPath, QPen, QPix
 
 _COLORS = {"fg": "#ece8e1", "accent": "#d9a85b", "on_accent": "#1a140b", "muted": "#8f8a83"}
 _TRACKED = weakref.WeakSet()
+_STROKE = [1.8]
 
 
 def set_colors(tokens):
     _COLORS.update(fg=tokens["text"], accent=tokens["accent"], on_accent=tokens["on_accent"],
                    muted=tokens["muted"])
+    try:
+        _STROKE[0] = min(3.0, max(1.0, float(tokens.get("icon_stroke") or 1.8)))
+    except (TypeError, ValueError):
+        _STROKE[0] = 1.8
     for w in list(_TRACKED):
         try:
             w.refresh_icon()
@@ -263,7 +268,7 @@ def pixmap(name, size=20, role="fg", dpr=2.0):
     p.setRenderHint(QPainter.TextAntialiasing)
     p.scale(size / 24.0, size / 24.0)
     pen = QPen(QColor(color(role)))
-    pen.setWidthF(1.8)
+    pen.setWidthF(_STROKE[0])
     pen.setCapStyle(Qt.RoundCap)
     pen.setJoinStyle(Qt.RoundJoin)
     p.setPen(pen)
@@ -280,8 +285,55 @@ def icon(name, size=20, role="fg"):
     return ic
 
 
+def brand_mark(size=256):
+    """A marca do ReproDoctor (ícone do .exe, da janela e da bandeja).
+
+    Cores fixas da marca, independentes do tema: um ladrilho de grafite com
+    um disco de ouro velho, o triângulo de play e um pulso — o 'Doctor'.
+    """
+    from PyQt5.QtGui import QLinearGradient, QRadialGradient
+    pm = QPixmap(size, size)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    s = size / 256.0
+    p.scale(s, s)
+    tile = QRectF(8, 8, 240, 240)
+    g = QLinearGradient(0, 8, 0, 248)
+    g.setColorAt(0, QColor("#2a2c31"))
+    g.setColorAt(1, QColor("#0f1012"))
+    p.setPen(QPen(QColor(255, 255, 255, 28), 2))
+    p.setBrush(g)
+    p.drawRoundedRect(tile, 54, 54)
+    glow = QRadialGradient(QPointF(128, 120), 120)
+    glow.setColorAt(0, QColor(217, 168, 91, 70))
+    glow.setColorAt(1, QColor(217, 168, 91, 0))
+    p.setPen(Qt.NoPen)
+    p.setBrush(glow)
+    p.drawRoundedRect(tile, 54, 54)
+    disc = QLinearGradient(0, 52, 0, 204)
+    disc.setColorAt(0, QColor("#f0c97f"))
+    disc.setColorAt(1, QColor("#c38a3c"))
+    p.setBrush(disc)
+    p.drawEllipse(QPointF(128, 128), 76, 76)
+    p.setBrush(QColor("#17130c"))
+    p.drawPolygon(_poly((110, 92), (166, 128), (110, 164)))
+    pulse = _poly((30, 196), (70, 196), (82, 176), (96, 214), (108, 196), (226, 196))
+    w = 9 if size >= 48 else 14
+    for color, width in (("#15161a", w + 8), ("#f0c97f", w)):   # contorno escuro separa o pulso do disco
+        pen = QPen(QColor(color))
+        pen.setWidthF(width)
+        pen.setCapStyle(Qt.RoundCap)
+        pen.setJoinStyle(Qt.RoundJoin)
+        p.setPen(pen)
+        p.drawPolyline(pulse)
+    p.end()
+    return pm
+
+
 def app_icon():
     ic = QIcon()
+    big = brand_mark(256)
     for s in (16, 24, 32, 48, 64, 128, 256):
-        ic.addPixmap(pixmap("logo", s, dpr=1.0))
+        ic.addPixmap(big.scaled(s, s, Qt.KeepAspectRatio, Qt.SmoothTransformation))
     return ic

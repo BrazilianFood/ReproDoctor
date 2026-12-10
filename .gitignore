@@ -6,3 +6,5 @@ vlc/
 myInputs/
 .venv/
 *.log
+build/
+dist/

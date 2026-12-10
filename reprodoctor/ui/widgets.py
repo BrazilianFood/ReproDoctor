@@ -1,5 +1,7 @@
 """Peças visuais do ReproDoctor, todas pintadas à mão e tingidas pelo tema."""
 
+import os
+
 from PyQt5.QtCore import (QEasingCurve, QPoint, QPointF, QPropertyAnimation, QRect, QRectF, QSize,
                           Qt, QTimer, pyqtSignal)
 from PyQt5.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPixmap, QRadialGradient
@@ -97,6 +99,7 @@ class PlayButton(QAbstractButton):
         self.setFocusPolicy(Qt.NoFocus)
         self.setToolTip("Reproduzir / pausar")
         self._hover = False
+        self.accent2 = ""
         icons.track(self)
 
     def refresh_icon(self):
@@ -127,7 +130,13 @@ class PlayButton(QAbstractButton):
         glow.setAlpha(45 if self._hover else 28)
         p.setBrush(glow)
         p.drawEllipse(QRectF(0, 0, 48, 48))
-        p.setBrush(acc)
+        if self.accent2:
+            g = QLinearGradient(4, 4, 44, 44)
+            g.setColorAt(0, acc)
+            g.setColorAt(1, QColor(self.accent2))
+            p.setBrush(g)
+        else:
+            p.setBrush(acc)
         p.drawEllipse(QRectF(4, 4, 40, 40))
         pm = icons.pixmap("pause" if self.playing else "play", 22, "on_accent")
         dx = 0 if self.playing else 1.5
@@ -156,10 +165,16 @@ class SeekBar(QWidget):
         self._hover = None
         self._drag = None
         self.c = {}
+        self.accent2 = None
+        self.segmented = True
+        self.thickness = 4
 
     def set_colors(self, t):
         self.c = {"track": QColor(t["border"]), "accent": QColor(t["accent"]), "text": QColor(t["text"]),
                   "muted": QColor(t["muted"])}
+        self.accent2 = QColor(t["accent2"]) if t.get("accent2") else None
+        self.segmented = t.get("seek_style", "segments") != "continuous"
+        self.thickness = max(2, min(10, int(t.get("seek_height") or 4)))
         self.update()
 
     def set_state(self, position=None, duration=None):
@@ -195,12 +210,18 @@ class SeekBar(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         active = self._hover is not None or self._drag is not None
-        th = 6 if active else 4
+        th = self.thickness + (2 if active else 0)
         y = self.height() / 2
         pos = self._drag if self._drag is not None else self.position
         dur = self.duration or 1
-        bounds = [0] + [ms for ms, _ in self.chapters if 0 < ms < dur] + [dur]
-        played = QColor(self.c["accent"])
+        cuts = [ms for ms, _ in self.chapters if 0 < ms < dur] if self.segmented else []
+        bounds = [0] + cuts + [dur]
+        if self.accent2 is not None:
+            played = QLinearGradient(self.PAD, 0, self.width() - self.PAD, 0)
+            played.setColorAt(0, self.c["accent"])
+            played.setColorAt(1, self.accent2)
+        else:
+            played = QColor(self.c["accent"])
         hover_col = QColor(self.c["text"])
         hover_col.setAlpha(55)
         for a, b in zip(bounds, bounds[1:]):
@@ -278,6 +299,7 @@ class CoverArt(QWidget):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.c = {"surface2": QColor("#1e1f23"), "muted": QColor("#8f8a83")}
         self.logo = False
+        self.max_side = 340
 
     def set_pixmap(self, pix, logo=False):
         self.pix = pix if pix is not None and not pix.isNull() else None
@@ -288,7 +310,7 @@ class CoverArt(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.setRenderHint(QPainter.SmoothPixmapTransform)
-        side = int(min(self.width(), self.height(), 340)) - 16
+        side = int(min(self.width(), self.height(), self.max_side)) - 16
         if side < 40:
             return
         x = (self.width() - side) / 2
@@ -331,6 +353,8 @@ class Stage(QWidget):
         self._src = None
         self._backdrop = None
         self.c = {}
+        self.mode, self.opacity, self.blur, self.glow, self.radius = "cover", 0.55, 80, 34, 14
+        self._wall_path, self._wall = "", None
         lay = QVBoxLayout(self)
         lay.setContentsMargins(40, 36, 40, 30)
         lay.setSpacing(6)
@@ -362,6 +386,17 @@ class Stage(QWidget):
     def set_colors(self, t):
         self.c = {k: QColor(t[k]) for k in ("bg", "surface", "surface2", "accent", "muted", "border")}
         self.cover.c = {"surface2": self.c["surface2"], "muted": self.c["muted"]}
+        self.cover.max_side = max(120, int(t.get("cover_max") or 340))
+        self.cover.update()
+        self.mode = t.get("backdrop") or "cover"
+        self.opacity = min(1.0, max(0.0, float(t.get("backdrop_opacity", 0.55))))
+        self.blur = min(100, max(0, int(t.get("backdrop_blur", 80))))
+        self.glow = min(120, max(0, int(t.get("glow", 34))))
+        self.radius = int(t.get("radius", 12)) + 2
+        img = t.get("backdrop_image") or ""
+        if img != self._wall_path:
+            self._wall_path = img
+            self._wall = QPixmap(img) if img and os.path.isfile(img) else None
         self._backdrop = None
         self.update()
 
@@ -401,15 +436,26 @@ class Stage(QWidget):
         p.setRenderHint(QPainter.Antialiasing)
         rect = QRectF(self.rect())
         path = QPainterPath()
-        path.addRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), 14, 14)
+        path.addRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), self.radius, self.radius)
         p.setClipPath(path)
         p.fillRect(rect, self.c["surface"])
-        if self._src is not None:
+        src = None
+        if self.mode == "cover":
+            src = self._src
+        elif self.mode == "image":
+            src = self._wall
+        if src is not None and not src.isNull():
             if self._backdrop is None or self._backdrop.size() != self.size():
-                tiny = self._src.scaled(18, 18, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
-                mid = tiny.scaled(90, 90, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
-                self._backdrop = mid.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-            p.setOpacity(0.55)
+                if self.blur > 0:
+                    tiny_side = int(4 + (100 - self.blur) * 0.9)
+                    tiny = src.scaled(tiny_side, tiny_side, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+                    mid = tiny.scaled(tiny.width() * 5, tiny.height() * 5, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+                else:
+                    mid = src
+                big = mid.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+                self._backdrop = big.copy((big.width() - self.width()) // 2, (big.height() - self.height()) // 2,
+                                          self.width(), self.height())
+            p.setOpacity(self.opacity)
             p.drawPixmap(0, 0, self._backdrop)
             p.setOpacity(1.0)
             g = QLinearGradient(0, 0, 0, self.height())
@@ -420,10 +466,10 @@ class Stage(QWidget):
             g.setColorAt(0, top)
             g.setColorAt(1, bottom)
             p.fillRect(rect, g)
-        else:
+        if self.mode != "none" and (src is None or self.mode == "gradient") and self.glow:
             g = QRadialGradient(QPointF(self.width() / 2, self.height() * 0.32), max(self.width(), self.height()) * 0.6)
             glow = QColor(self.c["accent"])
-            glow.setAlpha(34)
+            glow.setAlpha(self.glow)
             g.setColorAt(0, glow)
             g.setColorAt(1, QColor(0, 0, 0, 0))
             p.fillRect(rect, g)
