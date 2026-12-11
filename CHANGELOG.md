@@ -1,5 +1,34 @@
 # Histórico
 
+## 2.2.0 · 2026-12-11 · "O dicionário de si mesmo"
+
+O ReproDoctor adota o **Protocolo do Dicionário Atômico 0.4**, escrito por outros agentes na conta
+BrazilianFood, e passa a ser **conforme ao perfil Vivo + M-SUC**, com cobertura de 100%, verificado
+pelo verificador de referência do protocolo. Veja [docs/DICIONARIO-ATOMICO.md](docs/DICIONARIO-ATOMICO.md).
+
+**Dicionário**
+- 168 entradas: os 103 comandos, as 48 chaves de configuração e os 17 temas embutidos, cada uma com
+  id opaco e perene, resumo, categoria, página padrão (sintaxe, parâmetros, exemplos, ver também) e histórico.
+- Export de referência em `docs/dicionario/dicionario.json`, linha de base em `docs/dicionario/base.json`
+  e dicionário legível, com índices alfabético e por categoria, em [docs/DICIONARIO.md](docs/DICIONARIO.md).
+- `tools/dicionario.py` mantém as identidades: reaproveita ids, nunca apaga uma entrada (marca como
+  removida), registra criação, alteração, remoção e reativação, e aceita renomeações e sucessores declarados.
+- O gerador confere V1 a V7 e os módulos sozinho e recusa gravar um dicionário não conforme;
+  `gen_docs.py --verificador=…` chama também o verificador de referência.
+
+**Programa**
+- Comando **`dictionary [termo]`** (`Shift+F1`): sem termo abre o dicionário; com termo mostra na tela o
+  resumo de qualquer comando, configuração ou tema (`dictionary default_speed`).
+- Ajuda ▸ Documentação ganha *Dicionário do ReproDoctor* e *Dicionário Atômico: a adoção*;
+  `docs dicionario` e `docs protocolo`.
+- Quem já tem um `keymap.conf` não ganha o `Shift+F1` sozinho: use `bind Shift+F1 dictionary`.
+
+**Documentar é viver, agora para tudo**
+- Toda chave de configuração e todo tema embutido ganha descrição (`reprodoctor/setting_docs.py`), e
+  `gen_docs.py` recusa os que ficarem sem, como já fazia com os comandos.
+- A auditoria revelou que `skip_small` não tem efeito (o salto curto vem do keymap); a documentação
+  agora diz isso.
+
 ## 2.1.0 · 2026-12-10 · "Documentar é viver"
 
 Nova filosofia do projeto: **documentar é viver**.

@@ -50,7 +50,8 @@ build\venv\Scripts\python tools/build_exe.py --onefile  # um único .exe (abre m
 O `build_exe.py`:
 
 1. Redesenha o ícone (`tools/make_icon.py` → `assets/reprodoctor.ico`, de 16 a 256 px).
-2. Regenera a documentação (`tools/gen_docs.py`), que falha se algum comando estiver sem descrição.
+2. Regenera a documentação e o Dicionário Atômico (`tools/gen_docs.py`), que falha se algum comando,
+   configuração ou tema estiver sem descrição, ou se o dicionário não for conforme.
 3. Gera o `.exe` com ícone, versão e descrição embutidos, mais as pastas `docs/`, `examples/` e `assets/`.
 
 > Use um ambiente virtual: um pacote obsoleto `pathlib` no Python global (comum em máquinas antigas)

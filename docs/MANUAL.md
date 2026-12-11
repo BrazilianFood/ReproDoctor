@@ -77,6 +77,7 @@ captura de imagem (`Ctrl+P`).
 |---|---|
 | Paleta de comandos | `Ctrl+K` / `Ctrl+Shift+P` |
 | Lista de atalhos | `F1` |
+| Dicionário (o que é cada coisa) | `Shift+F1` · `dictionary <termo>` |
 | Barra lateral · barra de menus · modo mini | `F9` · `F10` · `F8` |
 | Sempre no topo | `Ctrl+Shift+T` |
 | Próximo tema | `Ctrl+Alt+T` |
@@ -86,4 +87,6 @@ captura de imagem (`Ctrl+P`).
 **Bandeja do sistema**: tocar/pausar, próxima, anterior, timers rápidos e mostrar/ocultar. Opção
 *Fechar a janela mantém o ReproDoctor na bandeja*.
 
-A lista completa está em [COMANDOS.md](COMANDOS.md).
+A lista completa está em [COMANDOS.md](COMANDOS.md). O que é cada comando, configuração e tema, com
+exemplos e histórico, está no [Dicionário](DICIONARIO.md); na janela, `dictionary speed-cycle` ou
+`dictionary Floresta` mostra o resumo na hora.

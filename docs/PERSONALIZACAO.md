@@ -40,7 +40,8 @@ F12                      seek-to 0; speed-reset; play
 ## 2. Preferências: `settings.json` e `set`
 
 Qualquer chave pode ser alterada em tempo real: `set skip_back 15`, `set speed_presets [0.5,1,2]`,
-`toggle osd`.
+`toggle osd`. Todas as 48 chaves, com valores aceitos, padrão e exemplos, estão no
+[Dicionário](DICIONARIO.md#índice-por-categoria); `dictionary <chave>` mostra a descrição na janela.
 
 | Chave | Padrão | Efeito |
 |---|---|---|

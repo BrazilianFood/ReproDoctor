@@ -28,6 +28,7 @@ HEADER = """\
 #  • Acordes de até 4 teclas    →  Ctrl+T, 3    sleep 30
 #  • Linhas começando com # são comentários. Salve e use F5 (config-reload).
 #  • Lista completa de comandos: Ctrl+K (paleta) ou docs/COMANDOS.md
+#  • O que é cada coisa: Shift+F1 (dicionário) ou  dictionary <termo>
 # ═══════════════════════════════════════════════════════════════════════
 """
 
@@ -125,6 +126,7 @@ Ctrl+Q                   quit
 Ctrl+K                   palette
 Ctrl+Shift+P             palette
 F1                       help-keys
+Shift+F1                 dictionary
 F                        fullscreen
 F11                      fullscreen
 Esc                      fullscreen-exit

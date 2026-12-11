@@ -87,6 +87,26 @@ interface e na documentação:
 
 ---
 
+## Briefing 4 · O Dicionário Atômico (11/12/2026)
+
+**Contexto.** A conta cooperativa BrazilianFood guarda o *Protocolo do Dicionário Atômico*, escrito por
+outros agentes: o mínimo para um sistema documentar a si mesmo por completo. Uma avaliação mostrou que o
+ReproDoctor já cumpria metade dele.
+
+**Requisitos**
+1. **Implantar o protocolo no ReproDoctor.** É o requisito principal.
+2. **Documentar tudo** e registrar a adoção no repositório, no lugar apropriado, criando um se preciso.
+
+### Como foi atendido
+
+| Requisito | Resposta |
+|---|---|
+| Implantar o protocolo | Conforme à versão 0.4, perfil Vivo + M-SUC: 168 entradas (comandos, configurações e temas) com id opaco e perene, ligações, categorias, página padrão e histórico; cobertura de 100%, aprovado pelo verificador de referência |
+| Documentar tudo | Toda configuração e todo tema ganharam descrição, cobrada pelo gerador; novo guia [DICIONARIO-ATOMICO.md](DICIONARIO-ATOMICO.md), dicionário legível [DICIONARIO.md](DICIONARIO.md), comando `dictionary` |
+| Registrar no lugar apropriado | No ReproDoctor: `docs/dicionario/`, CHANGELOG, guias, linha do tempo e release 2.2.0. No repositório do protocolo: um relato de adoção como *issue*, com o defeito encontrado no verificador |
+
+---
+
 ## Como cada requisito foi atendido
 
 | Requisito | Resposta |
@@ -132,4 +152,20 @@ interface e na documentação:
 > interativa toda aplicação, com tempo de linha; Inspire-se no que há de melhor, não necessariamente o
 > mais recente mas o mais excepcional. "As vezes o verdadeiro tesouro está escondido sob a vista de
 > todos." Seja simples, espero, elegante, seguro, autônomo, vivo e personalizável. […] Me surpreenda!
+</details>
+
+<details><summary>Briefing 3</summary>
+
+> faça um ícone e executável do programa, o antigo .bat sumiu da busca; a velocidade de reprodução
+> padrão deve ser 1x; acrescente o tema floresta; possibilite o enriquecimento ainda maior da aparência;
+> adote aparências públicas; continue seguindo o lema; documente tudo; filosofia do projeto: Documentar é viver.
+</details>
+
+<details><summary>Briefing 4</summary>
+
+> avalie o Protocolo do Dicionário Atômico para o ReproDoctor
+>
+> Sim, comece agora a implementação. Tudo deve ser documentado e informado no repositório no lugar
+> apropriado (crie um se necessário) e lógico o mais importante: a implantação do Protocolo do
+> Dicionário Atômico no ReproDoctor.
 </details>

@@ -105,4 +105,7 @@ DOCS = {
     "opacity": "Transparência da janela inteira (0,3 a 1).",
     "cover-size": "Lado máximo da capa no palco, em pixels.",
     "title-scale": "Tamanho dos títulos em serifa, relativo ao padrão.",
+    # Dicionário Atômico (2.2)
+    "dictionary": "Sem argumento, abre o Dicionário do ReproDoctor. Com um termo (comando, chave de "
+                  "configuração, tema ou nome), mostra o resumo da entrada na tela, como uma glosa.",
 }

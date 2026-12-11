@@ -1,8 +1,9 @@
-"""Gera docs/COMANDOS.md e docs/data.js a partir do código vivo.
+"""Gera docs/COMANDOS.md, docs/data.js e o Dicionário Atômico a partir do código vivo.
 
 A documentação de comandos nunca mente: ela é extraída do registro real.
 
     python tools/gen_docs.py
+    python tools/gen_docs.py --verificador=CAMINHO/verificar.py   (confere também com o verificador oficial)
 """
 
 import json
@@ -21,6 +22,9 @@ from reprodoctor import __author__, __version__, keymap, theme  # noqa: E402
 
 
 def main():
+    # Saída redirecionada no Windows usa cp1252: sem isto, um "→" derrubaria o build.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     app = QApplication(sys.argv)  # noqa: F841
     from reprodoctor.settings import DEFAULTS, Settings
     from reprodoctor.ui.main_window import MainWindow
@@ -31,10 +35,21 @@ def main():
     w = MainWindow(settings=st, engine=QtEngine())
     cmds = w.commands.all(include_hidden=True)
     binds = keymap.default_entries()
-    # Documentar é viver: nenhum comando nasce sem descrição.
-    missing = [c.id for c in cmds if not c.doc]
+    # Documentar é viver: nada nasce sem descrição — comando, configuração ou tema.
+    from reprodoctor import dicionario
+    missing = dicionario.missing_docs(cmds)
     if missing:
-        raise SystemExit("Comandos sem documentação (veja reprodoctor/command_docs.py): " + ", ".join(missing))
+        raise SystemExit("Sem documentação (veja reprodoctor/command_docs.py e reprodoctor/setting_docs.py): "
+                         + ", ".join(missing))
+    # O Dicionário Atômico: ids perenes, histórico, verificação (tools/dicionario.py).
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import dicionario as dic_export
+    verificador = os.environ.get("RD_VERIFICADOR") or next(
+        (a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--verificador=")), None)
+    try:
+        dic, cobertura = dic_export.gerar(dicionario.collect(cmds, binds), __version__, verificador)
+    except dic_export.Falha as e:
+        raise SystemExit(str(e))
 
     lines = [f"# Referência de comandos — ReproDoctor {__version__}", "",
              "> Gerado automaticamente por `tools/gen_docs.py` a partir do registro de comandos.",
@@ -65,6 +80,14 @@ def main():
                    for n, t in theme.available().items() if n in theme.BUILTIN or n in theme.PUBLIC},
         "families": {n: t.get("family") for n, t in theme.available().items()},
         "credits": {n: t.get("credit", "") for n, t in theme.available().items() if t.get("credit")},
+        "dicionario": {
+            "protocolo": dic["protocolo"], "perfil": dic["conformidade"]["perfil"],
+            "modulos": dic["conformidade"]["modulos"], "cobertura": cobertura,
+            "inventario": len(dic["universo"]["inventario"]),
+            "secoes": [list(x) for x in dicionario.SECOES],
+            "entradas": [{k: e[k] for k in ("id", "nome", "resumo", "alvo", "categoria", "secoes", "historico",
+                                             "removida", "sucessores") if k in e} for e in dic["entradas"]],
+        },
         "settings": {k: v for k, v in DEFAULTS.items()
                      if k not in ("playlist", "positions", "speeds", "bookmarks", "recent", "geometry",
                                   "splitter", "current")},
@@ -87,6 +110,9 @@ def main():
                 f.write(html)
     w.engine.release()
     print(f"{len(cmds)} comandos, {len(binds)} atalhos → docs/COMANDOS.md, docs/data.js")
+    ativas = sum(1 for e in dic["entradas"] if not e.get("removida"))
+    print(f"Dicionário Atômico: {ativas} entradas ativas, cobertura {round(cobertura * 100)}% "
+          f"→ docs/DICIONARIO.md, docs/dicionario/")
 
 
 if __name__ == "__main__":

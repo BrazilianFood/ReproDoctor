@@ -39,6 +39,10 @@ Software sem documentação não existe para quem não o escreveu.
 - **Toda mudança é registrada**: [CHANGELOG](../CHANGELOG.md), linha do tempo na
   [página interativa](index.html) e o briefing de cada fase em [PROMPT.md](PROMPT.md).
 - **Créditos são documentação**: cada tema público traz autor e licença ([TEMAS.md](TEMAS.md)).
+- **O programa tem um dicionário de si mesmo** (desde a 2.2): cada comando, configuração e tema é uma
+  entrada com identidade que nunca muda, ligada às outras e verificável por qualquer pessoa, conforme ao
+  [Protocolo do Dicionário Atômico](DICIONARIO-ATOMICO.md). Nada que o programa declara existir fica sem
+  definição, e nada é apagado: o que sai do código fica registrado como removido ([DICIONARIO.md](DICIONARIO.md)).
 
 ## As qualidades que perseguimos
 

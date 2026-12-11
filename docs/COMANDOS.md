@@ -1,9 +1,9 @@
-# Referência de comandos — ReproDoctor 2.1.0
+# Referência de comandos — ReproDoctor 2.2.0
 
 > Gerado automaticamente por `tools/gen_docs.py` a partir do registro de comandos.
 > Use qualquer um deles na paleta (Ctrl+K), no `keymap.conf` ou num plugin.
 
-**102 comandos · 103 atalhos padrão**
+**103 comandos · 104 atalhos padrão**
 
 
 ## Aparência
@@ -62,11 +62,12 @@
 
 | Comando | O que faz | Teclas padrão |
 |---|---|---|
-| `docs [index|manual|comandos|temas|aparencia|personalizacao|instalacao|arquitetura|filosofia]` | **Abrir documentação** — Documentar é viver: abre o guia pedido (local ou no GitHub). | — |
+| `docs [index|manual|comandos|dicionario|protocolo|temas|aparencia|personalizacao|instalacao|arquitetura|filosofia]` | **Abrir documentação** — Documentar é viver: abre o guia pedido (local ou no GitHub). | — |
 | `help-keys` | **Atalhos de teclado** — Lista todos os atalhos do seu keymap, agrupados por categoria. | `F1` |
 | `menubar-toggle` | **Barra de menus** — Mostra ou esconde a barra de menus. | `F10` |
 | `sidebar-toggle` | **Barra lateral** — Mostra ou esconde a barra lateral (Fila, Capítulos, Marcadores). | `F9` |
 | `accent <#rrggbb|reset>` | **Cor de destaque** — Troca a cor de destaque de qualquer tema; reset volta à cor do tema. | — |
+| `dictionary [comando|chave|tema|nome]` | **Dicionário** — Sem argumento, abre o Dicionário do ReproDoctor. Com um termo (comando, chave de configuração, tema ou nome), mostra o resumo da entrada na tela, como uma glosa. | `Shift+F1` |
 | `keymap-editor` | **Editor de atalhos…** — Abre o editor visual de atalhos, com gravação de teclas e detecção de conflitos. | `Ctrl+Shift+K` |
 | `ui-zoom <±delta|valor>` | **Escala da interface** — Escala as fontes da interface: +0.1, -0.1 ou um valor absoluto (0,7 a 2). | `Ctrl+=`, `Ctrl+-`, `Ctrl+0` |
 | `info` | **Informações da mídia** — Mostra título, posição, velocidade e motor no OSD. | `I` |

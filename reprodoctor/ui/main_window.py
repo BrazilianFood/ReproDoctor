@@ -336,8 +336,10 @@ class MainWindow(QMainWindow):
         R("appearance-reset", "Restaurar aparência", "Aparência", lambda a: self.appearance_reset(),
           doc="Volta todas as chaves de aparência avançada ao padrão de fábrica (mantém o tema).")
         R("docs", "Abrir documentação", "Interface", lambda a: self.open_docs(arg(a, 0, "index")),
-          "[index|manual|comandos|temas|aparencia|personalizacao|instalacao|arquitetura|filosofia]",
+          "[index|manual|comandos|dicionario|protocolo|temas|aparencia|personalizacao|instalacao|arquitetura|filosofia]",
           "Documentar é viver: abre o guia pedido (local ou no GitHub).")
+        R("dictionary", "Dicionário", "Interface", lambda a: self.dictionary(" ".join(a)),
+          "[comando|chave|tema|nome]")
         R("theme-export", "Exportar tema", "Sistema", lambda a: open_in_explorer(theme.export(self.tokens, " ".join(a) or None)), "[nome]")
         R("quit", "Sair", "Sistema", lambda a: self.quit())
 
@@ -832,6 +834,7 @@ class MainWindow(QMainWindow):
         M(m, "Atalhos de teclado", "help-keys")
         dm = m.addMenu("Documentação")
         for key, label in (("index", "Página interativa"), ("manual", "Manual"), ("comandos", "Referência de comandos"),
+                           ("dicionario", "Dicionário do ReproDoctor"), ("protocolo", "Dicionário Atômico: a adoção"),
                            ("aparencia", "Guia de aparência"), ("temas", "Temas e créditos"),
                            ("personalizacao", "Personalização total"), ("instalacao", "Instalação e executável"),
                            ("arquitetura", "Arquitetura"), ("filosofia", "Filosofia")):
@@ -1960,7 +1963,8 @@ class MainWindow(QMainWindow):
         import sys
         names = {"index": "index.html", "manual": "MANUAL.md", "comandos": "COMANDOS.md", "temas": "TEMAS.md",
                  "aparencia": "APARENCIA.md", "personalizacao": "PERSONALIZACAO.md", "instalacao": "INSTALACAO.md",
-                 "arquitetura": "ARQUITETURA.md", "filosofia": "FILOSOFIA.md", "prompt": "PROMPT.md"}
+                 "arquitetura": "ARQUITETURA.md", "filosofia": "FILOSOFIA.md", "prompt": "PROMPT.md",
+                 "dicionario": "DICIONARIO.md", "protocolo": "DICIONARIO-ATOMICO.md"}
         fn = names.get(which.lower())
         if not fn:
             raise CommandError("use " + "|".join(names))
@@ -1972,6 +1976,20 @@ class MainWindow(QMainWindow):
             QDesktopServices.openUrl(QUrl("https://brazilianfood.github.io/ReproDoctor/"))
         else:
             QDesktopServices.openUrl(QUrl(f"https://github.com/BrazilianFood/ReproDoctor/blob/main/docs/{fn}"))
+
+    def dictionary(self, term=""):
+        """Documentar é viver: o programa explica qualquer parte de si mesmo."""
+        if not term.strip():
+            return self.open_docs("dicionario")
+        from .. import dicionario
+        items = dicionario.collect(self.commands.all(include_hidden=True), keymap.default_entries())
+        hit = dicionario.find(items, term)
+        if not hit:
+            raise CommandError(f"nada no dicionário para “{term}”")
+        text = f"{hit['nome']}  ·  {dicionario.plain(hit['resumo'])}"
+        self.statusBar().showMessage(text, 12000)
+        if self.isVisible():
+            self.toast.show_message(text, "info", max(4000, 45 * len(text)))
 
     def ui_zoom(self, value):
         cur = float(self.settings["ui_scale"])

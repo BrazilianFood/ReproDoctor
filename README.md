@@ -8,7 +8,7 @@
 
 [Página interativa](https://brazilianfood.github.io/ReproDoctor/) · [Manual](docs/MANUAL.md) · [Comandos](docs/COMANDOS.md) ·
 [Instalação](docs/INSTALACAO.md) · [Aparência](docs/APARENCIA.md) · [Temas](docs/TEMAS.md) ·
-[Personalização](docs/PERSONALIZACAO.md) · [Arquitetura](docs/ARQUITETURA.md) · [Filosofia](docs/FILOSOFIA.md) · [Briefing](docs/PROMPT.md)
+[Personalização](docs/PERSONALIZACAO.md) · [Dicionário](docs/DICIONARIO.md) · [Arquitetura](docs/ARQUITETURA.md) · [Filosofia](docs/FILOSOFIA.md) · [Briefing](docs/PROMPT.md)
 
 <img src="assets/reprodoctor.png" width="96" alt="Ícone do ReproDoctor">
 
@@ -56,6 +56,14 @@ Com isso você consegue:
 - **Paleta de comandos** (`Ctrl+K`) com busca aproximada. Digite `speed 1.3` e pressione Enter.
 - **Macros** prontas. `Ctrl+Alt+N`, por exemplo, executa `speed 0.75; volume 50; sleep 20; osd "Modo noite"`.
 
+## Um dicionário de si mesmo
+
+O ReproDoctor é **conforme ao [Protocolo do Dicionário Atômico](docs/DICIONARIO-ATOMICO.md) 0.4**
+(perfil Vivo + M-SUC): cada um dos 103 comandos, 48 configurações e 17 temas é uma entrada com id que
+nunca muda, resumo, exemplos, ligações e histórico, gerada do código e verificável por qualquer pessoa
+([DICIONARIO.md](docs/DICIONARIO.md) · [`dicionario.json`](docs/dicionario/dicionario.json)).
+Na janela, `Shift+F1` abre o dicionário e `dictionary default_speed` explica qualquer coisa na hora.
+
 ## Feito para ser seu
 
 | Camada | Como mudar |
@@ -76,6 +84,8 @@ main.py                    ponto de entrada
 reprodoctor/
   commands.py              registro de comandos e linguagem de linhas
   command_docs.py          a descrição de cada comando (documentar é viver)
+  setting_docs.py          a descrição de cada configuração e tema
+  dicionario.py            o programa descrito por ele mesmo (Dicionário Atômico)
   keymap.py                keymap.conf: o tesouro escondido à vista de todos
   theme.py                 temas como dados → QSS; paletas públicas; importadores
   icons.py                 ícones vetoriais desenhados em código
@@ -83,10 +93,12 @@ reprodoctor/
   engines.py               libVLC e Windows Media Foundation
   mp4meta.py               capítulos, capa e tags de MP4/M4B (sem dependências)
   ui/                      janela, paleta, editor de atalhos, preferências, widgets
-docs/                      manual, referência, personalização, arquitetura, página interativa
+docs/                      manual, referência, dicionário, personalização, arquitetura, página interativa
+docs/dicionario/           export do Dicionário Atômico e linha de base (ids perenes)
 examples/                  plugins e temas de exemplo
 assets/                    ícone (.ico/.png) gerado da marca desenhada em código
-tools/gen_docs.py          gera a referência e recusa comandos sem documentação
+tools/gen_docs.py          gera a referência e o dicionário; recusa o que estiver sem documentação
+tools/dicionario.py        ids perenes, histórico e verificação do Dicionário Atômico
 tools/make_icon.py         desenha o ícone · build_exe.py gera o .exe · install.py cria os atalhos
 ```
 
