@@ -314,6 +314,7 @@ def legivel(doc, cobertura, versao):
 
 def oficial(caminho):
     """Roda o verificador de referência do protocolo, se indicado. Devolve o código de saída."""
+    # -X utf8: os verificadores 0.3 e 0.4 quebram em saída cp1252 (corrigido na 0.4.1; issue #22)
     args = [sys.executable, "-X", "utf8", caminho, EXPORT]
     args += ["--base", BASE] if os.path.exists(BASE) else ["--primeira"]
     r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8")

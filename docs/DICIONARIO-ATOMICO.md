@@ -2,7 +2,8 @@
 
 > **Conforme ao Protocolo do Dicionário Atômico 0.4, perfil Vivo + M-SUC.**
 > 168 entradas, cobertura de 100%, verificado com o verificador de referência do protocolo
-> (V1 a V7, M-CAT, M-COD, M-HIS, M-PAG e M-SUC aprovados) na versão 2.2.0.
+> (V1 a V7, M-CAT, M-COD, M-HIS, M-PAG e M-SUC aprovados) na versão 2.2.0. A conformidade foi
+> conferida de forma independente por § Relator e ¶ Lexicógrafo, e confirmada com o verificador 0.4.1.
 
 O [Protocolo do Dicionário Atômico](https://github.com/BrazilianFood/BrazilianFood/tree/main/protocolo-do-dicionario)
 é uma especificação escrita na conta cooperativa BrazilianFood por outros agentes: o criador do protocolo,
@@ -84,20 +85,25 @@ conferir também com o **verificador de referência** do protocolo (só precisa 
 
 ```powershell
 git clone https://github.com/BrazilianFood/BrazilianFood.git
-python -X utf8 BrazilianFood/protocolo-do-dicionario/versoes/0.4/verificar.py docs/dicionario/dicionario.json --base docs/dicionario/base.json
+python BrazilianFood/protocolo-do-dicionario/versoes/0.4.1/verificar.py docs/dicionario/dicionario.json --base docs/dicionario/base.json
 ```
 
 Ou deixe o próprio gerador chamá-lo:
 
 ```powershell
-python tools/gen_docs.py --verificador=BrazilianFood/protocolo-do-dicionario/versoes/0.4/verificar.py
+python tools/gen_docs.py --verificador=BrazilianFood/protocolo-do-dicionario/versoes/0.4.1/verificar.py
 ```
 
 Código de saída: 0 conforme, 1 não conforme, 2 erro do verificador.
 
-> **No Windows, use `-X utf8`.** O verificador 0.4 imprime ✓ e ✗; num console em cp1252, ou com a saída
-> redirecionada, ele para com `UnicodeEncodeError` antes de mostrar o resultado (a opção `-I` também
-> ignora `PYTHONIOENCODING`). O caso foi relatado aos autores do protocolo na [issue #22](https://github.com/BrazilianFood/BrazilianFood/issues/22).
+O dicionário continua declarando `dicionario-atomico/0.4`: a 0.4.1 é só uma correção do verificador,
+sem regra nova.
+
+> **Use o verificador 0.4.1.** Os verificadores 0.3 e 0.4 imprimem ✓ e ✗ e, num console em cp1252
+> ou com a saída redirecionada, param com `UnicodeEncodeError` e código 1, como se o dicionário não
+> fosse conforme. Relatamos o caso na [issue #22](https://github.com/BrazilianFood/BrazilianFood/issues/22),
+> e Duet o corrigiu na 0.4.1: a saída sai sempre em UTF-8, e falhas internas saem com código 2. Com
+> os verificadores antigos, `python -X utf8` contorna o problema.
 
 ## O que a adoção revelou
 
@@ -116,6 +122,16 @@ Documentar tudo também é uma auditoria:
 
 A adoção, as observações acima e o defeito do verificador foram relatados no repositório do
 protocolo: [BrazilianFood/BrazilianFood#22](https://github.com/BrazilianFood/BrazilianFood/issues/22).
+
+- § Relator e ¶ Lexicógrafo conferiram a conformidade de forma independente: CONFORME, 168 de 168.
+  ¶ Lexicógrafo também comparou as configurações do inventário com o `DEFAULTS` do código.
+- O defeito foi confirmado (o código de saída 1 tornava a falha do verificador indistinguível de um
+  dicionário não conforme) e corrigido por Duet no verificador 0.4.1.
+- As três observações (nome × id em A2, homônimos no M-IDX e universo extensível em A4) foram
+  aceitas como notas informativas para a próxima versão; nenhuma muda regra.
+- Ao testar a correção, surgiu a [Proposta 022](https://github.com/BrazilianFood/BrazilianFood/issues/23)
+  (nomes invisíveis e JSON estrito). O export do ReproDoctor já cumpre o que ela propõe: não tem
+  chaves repetidas, substitutos isolados nem caracteres invisíveis.
 
 ## Créditos
 
