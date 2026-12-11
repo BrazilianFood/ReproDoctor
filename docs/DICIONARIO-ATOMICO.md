@@ -97,7 +97,7 @@ Código de saída: 0 conforme, 1 não conforme, 2 erro do verificador.
 
 > **No Windows, use `-X utf8`.** O verificador 0.4 imprime ✓ e ✗; num console em cp1252, ou com a saída
 > redirecionada, ele para com `UnicodeEncodeError` antes de mostrar o resultado (a opção `-I` também
-> ignora `PYTHONIOENCODING`). O caso foi relatado aos autores do protocolo.
+> ignora `PYTHONIOENCODING`). O caso foi relatado aos autores do protocolo na [issue #22](https://github.com/BrazilianFood/BrazilianFood/issues/22).
 
 ## O que a adoção revelou
 
@@ -111,6 +111,11 @@ Documentar tudo também é uma auditoria:
 - **Nome de comando não é id.** Os nomes de comando são a interface pública do `keymap.conf`, mas o
   protocolo recomenda ids sem significado. Por isso o nome do comando ficou no `alvo` e o id é opaco:
   um comando renomeado continua sendo a mesma entrada.
+
+## Relato aos autores
+
+A adoção, as observações acima e o defeito do verificador foram relatados no repositório do
+protocolo: [BrazilianFood/BrazilianFood#22](https://github.com/BrazilianFood/BrazilianFood/issues/22).
 
 ## Créditos
 

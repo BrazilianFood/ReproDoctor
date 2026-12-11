@@ -103,7 +103,7 @@ ReproDoctor já cumpria metade dele.
 |---|---|
 | Implantar o protocolo | Conforme à versão 0.4, perfil Vivo + M-SUC: 168 entradas (comandos, configurações e temas) com id opaco e perene, ligações, categorias, página padrão e histórico; cobertura de 100%, aprovado pelo verificador de referência |
 | Documentar tudo | Toda configuração e todo tema ganharam descrição, cobrada pelo gerador; novo guia [DICIONARIO-ATOMICO.md](DICIONARIO-ATOMICO.md), dicionário legível [DICIONARIO.md](DICIONARIO.md), comando `dictionary` |
-| Registrar no lugar apropriado | No ReproDoctor: `docs/dicionario/`, CHANGELOG, guias, linha do tempo e release 2.2.0. No repositório do protocolo: um relato de adoção como *issue*, com o defeito encontrado no verificador |
+| Registrar no lugar apropriado | No ReproDoctor: `docs/dicionario/`, CHANGELOG, guias, linha do tempo e release 2.2.0. No repositório do protocolo: o relato de adoção na [issue #22](https://github.com/BrazilianFood/BrazilianFood/issues/22), com o defeito encontrado no verificador |
 
 ---
 
